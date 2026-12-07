@@ -42,7 +42,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Falló la compilación' }
 node platform/node_modules/wrangler/bin/wrangler.js deploy --config platform/wrangler.staging.jsonc --keep-vars
 ```
 
-El usuario del acceso a la página es `pruebas`. La contraseña se configura en el secreto `STAGING_PASSWORD` del Worker. El panel `/admin` usa la cuenta del Supabase de pruebas. En la computadora donde se hizo el despliegue, ambos accesos están en `platform/.env.staging-access`, que Git ignora. Usa productos y pedidos ficticios en este entorno.
+Cloudflare Access envía un código de un solo uso a los correos autorizados en la aplicación **VentaCelulares · Pruebas**. Para agregar o retirar un invitado, edita la política **VentaCelulares · Revisores de pruebas** en Zero Trust. El panel `/admin` usa su propia cuenta de Supabase. En la computadora donde se hizo el despliegue, sus credenciales están en `platform/.env.staging-access`, que Git ignora. Usa productos y pedidos ficticios en este entorno.
 
 Para desplegar cambios de backend en pruebas, genera los módulos compartidos y publica la función solo en el proyecto de pruebas.
 

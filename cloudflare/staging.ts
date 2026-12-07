@@ -1,14 +1,14 @@
+import { createRemoteJWKSet, jwtVerify } from "jose"
 import worker from "./worker"
 
 type StagingEnv = Parameters<typeof worker.fetch>[1] & {
-  STAGING_PASSWORD: string
+  STAGING_ACCESS_AUD: string
+  STAGING_ACCESS_ISSUER: string
   STAGING_PROJECT_REF?: string
 }
 
-const encoder = new TextEncoder()
-const subtle = crypto.subtle as SubtleCrypto & {
-  timingSafeEqual(left: ArrayBuffer, right: ArrayBuffer): boolean
-}
+let accessKeys: ReturnType<typeof createRemoteJWKSet> | undefined
+let accessIssuer: string | undefined
 
 export default {
   async fetch(request: Request, env: StagingEnv): Promise<Response> {
@@ -17,19 +17,24 @@ export default {
       "X-Robots-Tag": "noindex, nofollow",
     })
     const url = new URL(request.url)
-    if (url.protocol !== "https:" || !env.STAGING_PASSWORD) {
+    const issuer = env.STAGING_ACCESS_ISSUER
+    const audience = env.STAGING_ACCESS_AUD
+    if (url.protocol !== "https:" || !audience || !/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer)) {
       return new Response("Entorno de pruebas no disponible", { status: 503, headers })
     }
 
-    const provided = request.headers.get("Authorization") ?? ""
-    const expected = `Basic ${btoa(`pruebas:${env.STAGING_PASSWORD}`)}`
-    const [providedHash, expectedHash] = await Promise.all([
-      subtle.digest("SHA-256", encoder.encode(provided)),
-      subtle.digest("SHA-256", encoder.encode(expected)),
-    ])
-    if (!subtle.timingSafeEqual(providedHash, expectedHash)) {
-      headers.set("WWW-Authenticate", 'Basic realm="VentaCelulares pruebas", charset="UTF-8"')
-      return new Response("Acceso al entorno de pruebas", { status: 401, headers })
+    // The Static Assets router does not pass ctx.access to the Worker.
+    const token = request.headers.get("Cf-Access-Jwt-Assertion")
+    if (!token) return new Response("Inicia sesión en Cloudflare Access", { status: 403, headers })
+
+    try {
+      if (!accessKeys || accessIssuer !== issuer) {
+        accessKeys = createRemoteJWKSet(new URL("/cdn-cgi/access/certs", issuer))
+        accessIssuer = issuer
+      }
+      await jwtVerify(token, accessKeys, { issuer, audience, algorithms: ["RS256"], requiredClaims: ["exp"] })
+    } catch {
+      return new Response("Acceso al entorno de pruebas denegado", { status: 403, headers })
     }
 
     if (url.pathname.startsWith("/api/") && (
@@ -41,6 +46,7 @@ export default {
 
     const forwarded = new Request(request)
     forwarded.headers.delete("Authorization")
+    forwarded.headers.delete("Cf-Access-Jwt-Assertion")
     const response = await worker.fetch(forwarded, env)
     const outgoing = new Response(response.body, response)
     for (const [name, value] of headers) outgoing.headers.set(name, value)

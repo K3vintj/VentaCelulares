@@ -6,6 +6,8 @@
   "workers_dev": true,
   "preview_urls": false,
   "vars": {
+    "STAGING_ACCESS_AUD": "efdcae14ee691e64593511a88c36351422232c7aac73646e4e3543c67435f46e",
+    "STAGING_ACCESS_ISSUER": "https://autumn-bar-fa17.cloudflareaccess.com",
     "STAGING_PROJECT_REF": "ypcvdafowgebivrvlxaq",
     "STORE_API_URL": "https://ypcvdafowgebivrvlxaq.supabase.co/functions/v1/store-api"
   },

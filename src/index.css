@@ -227,8 +227,8 @@
 }
 .welcome-top { position:absolute; z-index:3; top:32px; left:clamp(28px,5vw,80px); right:clamp(28px,5vw,80px); display:flex; justify-content:space-between; align-items:center; }
 .welcome-copy { position:relative; z-index:2; max-width:650px; min-width:0; align-self:center; padding-top:70px; }
-.welcome-copy h1,.section-heading h1,.catalog-hero h1 { margin:20px 0 24px; font-family:Manrope,sans-serif; font-size:clamp(50px,6.1vw,94px); font-weight:500; line-height:.98; letter-spacing:-.065em; }
-h1 em { color: var(--gold-soft); font-style:normal; }
+.welcome-copy h1,.section-heading :is(h1,h2),.catalog-hero h1 { margin:20px 0 24px; font-family:Manrope,sans-serif; font-size:clamp(50px,6.1vw,94px); font-weight:500; line-height:.98; letter-spacing:-.065em; }
+h1 em,.section-heading h2 em { color: var(--gold-soft); font-style:normal; }
 .welcome-copy>p { max-width:520px; margin-bottom:36px; color: var(--muted); font-size:16px; line-height:1.7; }
 .welcome-scroll {
   display: inline-flex;
@@ -441,7 +441,7 @@ h1 em { color: var(--gold-soft); font-style:normal; }
 .icon-button:hover { color: var(--gold-soft); }
 .icon-button svg { transform:rotate(180deg); }
 .notices-inner { min-height:calc(100vh - 90px); max-width:1320px; margin:auto; display:grid; grid-template-columns:.9fr 1.1fr; gap:10vw; align-items:center; padding:80px 0; }
-.section-heading h1 { font-size:clamp(46px,5.2vw,78px); }
+.section-heading :is(h1,h2) { font-size:clamp(46px,5.2vw,78px); }
 .section-heading>p { color: var(--muted); max-width:460px; line-height:1.7; }
 .notice-list { display:flex; flex-direction:column; gap:14px; }
 .notice-grid {
@@ -2721,7 +2721,7 @@ td strong { color: var(--table-row-strong); font-weight: var(--font-weight-mediu
   .notices { padding:22px 20px; }
   .notices-inner { display:block; padding:90px 0 50px; }
   .section-heading { margin-bottom:50px; }
-  .section-heading h1 { font-size:45px; }
+  .section-heading :is(h1,h2) { font-size:45px; }
   .notice-grid { grid-template-columns: 1fr; }
   .wide-mobile { width:100%; }
   .store-header {

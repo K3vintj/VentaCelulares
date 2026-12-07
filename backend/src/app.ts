@@ -78,7 +78,12 @@ if (env.SERVE_FRONTEND === "true") {
     if (/[\\/]assets[\\/]/.test(path) || /[\\/]product-library[\\/].+-v\d+\.webp$/.test(path)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     else res.setHeader("Cache-Control", "no-cache");
   } }));
-  app.get(["/", "/admin", "/privacidad", "/cookies"], (_req, res) => { res.setHeader("Cache-Control", "no-store"); res.sendFile(index); });
+  app.get("/", (_req, res) => { res.setHeader("Cache-Control", "no-store"); res.sendFile(index); });
+  app.get(["/catalogo", "/contacto", "/condiciones", "/admin", "/privacidad", "/cookies"], (req, res) => {
+    const page = req.path.replace(/\/$/, "").toLowerCase();
+    res.setHeader("Cache-Control", "no-store");
+    res.sendFile(`${directory}${page.slice(1)}.html`);
+  });
 }
 app.use((_req, res) => res.status(404).json({ error: "Ruta no encontrada" }));
 app.use(errorHandler);

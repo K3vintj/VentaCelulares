@@ -1,5 +1,7 @@
 import { Button, Icon, Logo } from "@/components/ui"
 import { commercialConfig, openWhatsApp } from "@/config/commercial"
+import { storePaths } from "@/config/store-pages"
+import { followStoreLink, storeHref } from "@/lib/store-navigation"
 import { useEffect, useId, useRef, useState } from "react"
 
 const MOBILE_NAV_QUERY = "(max-width: 760px)"
@@ -91,11 +93,11 @@ export function StoreHeader({
         <p className="store-nav-eyebrow">Explora nuestra tienda</p>
         <div className="store-nav-list">
           {navItems.map((item) => (
-            <button
+            <a
               key={item.id}
-              type="button"
+              href={storeHref(storePaths[item.id])}
               className="store-nav-link"
-              onClick={() => handleNav(item.id)}
+              onClick={(event) => followStoreLink(event, () => handleNav(item.id))}
             >
               <span className="store-nav-icon" aria-hidden="true">
                 <Icon name={item.icon} size={18} />
@@ -106,7 +108,7 @@ export function StoreHeader({
               <span className="store-nav-chevron" aria-hidden="true">
                 <Icon name="chevron" size={16} />
               </span>
-            </button>
+            </a>
           ))}
         </div>
         <div className="store-nav-footer">

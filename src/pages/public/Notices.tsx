@@ -1,5 +1,7 @@
-import { Button, Icon, Logo } from "@/components/ui"
+import { Icon, Logo } from "@/components/ui"
 import { commercialConfig, getWarrantyLabel } from "@/config/commercial"
+import { storePaths } from "@/config/store-pages"
+import { followStoreLink, storeHref } from "@/lib/store-navigation"
 import type { CSSProperties } from "react"
 
 export function Notices({
@@ -16,6 +18,7 @@ export function Notices({
   const featured = notices.find((item) => item.featured)
   const rest = notices.filter((item) => !item.featured)
   const Root = embedded ? "section" : "main"
+  const Heading = embedded ? "h2" : "h1"
   return (
     <Root
       id={embedded ? undefined : "main-content"}
@@ -29,11 +32,11 @@ export function Notices({
       <section className="notices-inner">
         <div className="section-heading notice-reveal-item">
           <span className="eyebrow">{commercialConfig.notices.eyebrow}</span>
-          <h1>
+          <Heading>
             {commercialConfig.notices.titleLead}
             <br />
             <em>{commercialConfig.notices.titleAccent}</em>
-          </h1>
+          </Heading>
           <p>{commercialConfig.notices.subtitle}</p>
         </div>
         <div className="notice-list">
@@ -99,14 +102,14 @@ export function Notices({
               verificado
             </p>
           )}
-          <Button
-            variant="gold"
-            onClick={onContinue}
-            icon="arrow"
-            className="wide-mobile notice-reveal-item"
+          <a
+            href={storeHref(storePaths.catalog)}
+            onClick={(event) => followStoreLink(event, onContinue)}
+            className="btn btn-gold wide-mobile notice-reveal-item"
           >
-            Explorar iPhones
-          </Button>
+            <span>Explorar iPhones</span>
+            <Icon name="arrow" size={18} />
+          </a>
         </div>
       </section>
     </Root>

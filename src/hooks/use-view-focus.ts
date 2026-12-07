@@ -7,6 +7,5 @@ export const useViewFocus = (viewKey: string) => {
     if (!main) return
     if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1")
     main.focus({ preventScroll: true })
-    window.scrollTo({ top: 0, left: 0 })
   }, [viewKey])
 }

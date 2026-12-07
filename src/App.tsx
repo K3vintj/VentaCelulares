@@ -2,7 +2,9 @@ import { SkipLink } from "@/components/a11y/SkipLink"
 import { StoreFooter } from "@/components/store/StoreFooter"
 import { Button } from "@/components/ui"
 import { applyBusinessConfig } from "@/config/commercial"
+import { storePaths } from "@/config/store-pages"
 import { useViewFocus } from "@/hooks/use-view-focus"
+import { followStoreLink, readStoreRoute, storeHref } from "@/lib/store-navigation"
 import { AdminLogin } from "@/pages/admin/AdminLogin"
 import { AdminShell } from "@/pages/admin/AdminShell"
 import { AuditPage } from "@/pages/admin/AuditPage"
@@ -22,7 +24,7 @@ import { Notices } from "@/pages/public/Notices"
 import { Success } from "@/pages/public/Success"
 import { api } from "@/services/api"
 import type { Admin, BusinessConfig, Order, OrderConfirmation, Product } from "@/types/models"
-import type { AdminView, PublicView } from "@/types/navigation"
+import type { AdminView } from "@/types/navigation"
 import { useCallback, useEffect, useState, type ReactNode } from "react"
 
 const withA11yShell = (viewKey: string, node: ReactNode) => (
@@ -39,26 +41,31 @@ const ViewFocus = ({ viewKey }: { viewKey: string }) => {
 }
 
 export default function App() {
-  const adminLocation = () =>
-    window.location.hash === "#admin" || window.location.pathname === "/admin"
-  const [view, setView] = useState<PublicView | "admin-login" | "admin">(() =>
-    adminLocation() ? "admin-login" : window.location.hash === "#catalogo" ? "catalog" : window.location.hash === "#contacto" ? "contact" : window.location.hash === "#condiciones" ? "notices" : "welcome",
-  )
+  const [route, setRoute] = useState(readStoreRoute)
   const [adminView, setAdminView] = useState<AdminView>("dashboard")
   const [inventoryOrder, setInventoryOrder] = useState<Pick<Order, "id" | "folio"> | null>(null)
   const [admin, setAdmin] = useState<Admin | null>(null)
   const [checkingSession, setCheckingSession] = useState(true)
   const [products, setProducts] = useState<Product[]>([])
   const [adminProducts, setAdminProducts] = useState<Product[]>([])
-  const [selected, setSelected] = useState<Product | null>(null)
-  const [confirmation, setConfirmation] = useState<OrderConfirmation | null>(
-    null,
-  )
+  const [receipt, setReceipt] = useState<{ key: string; data: OrderConfirmation } | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [configRevision, setConfigRevision] = useState(0)
-  const [noticesReturnView, setNoticesReturnView] =
-    useState<PublicView>("welcome")
+  const isAdminView = route.view === "admin-login" && admin !== null
+  const view = isAdminView ? "admin" : route.view
+  const selected = products.find((product) => product.id === route.productId)
+  const confirmation = receipt && receipt.key === route.confirmationKey ? receipt.data : null
+  const navigate = useCallback((path: string, options?: { replace?: boolean; confirmationKey?: string }) => {
+    const destination = new URL(storeHref(path), window.location.href)
+    if (destination.href !== window.location.href || options?.confirmationKey || window.history.state?.confirmationKey) {
+      const state = options?.confirmationKey ? { confirmationKey: options.confirmationKey } : null
+      if (options?.replace) window.history.replaceState(state, "", destination)
+      else window.history.pushState(state, "", destination)
+      setRoute(readStoreRoute())
+    }
+    window.scrollTo(0, 0)
+  }, [])
   const applyConfig = useCallback((config: BusinessConfig) => {
     applyBusinessConfig(config)
     setConfigRevision((n) => n + 1)
@@ -67,8 +74,8 @@ export default function App() {
     setLoading(true)
     setError("")
     try {
-      const result = await api.products(Boolean(admin))
-      if (admin) setAdminProducts(result.products)
+      const result = await api.products(isAdminView)
+      if (isAdminView) setAdminProducts(result.products)
       else setProducts(result.products)
     } catch (e) {
       setError(
@@ -79,7 +86,7 @@ export default function App() {
     } finally {
       setLoading(false)
     }
-  }, [admin])
+  }, [isAdminView])
   useEffect(() => {
     void refresh()
   }, [refresh])
@@ -88,10 +95,7 @@ export default function App() {
     api
       .me()
       .then(({ admin }) => {
-        if (live) {
-          setAdmin(admin)
-          if (adminLocation()) setView("admin")
-        }
+        if (live) setAdmin(admin)
       })
       .catch(() => {})
       .finally(() => {
@@ -108,67 +112,39 @@ export default function App() {
     }
   }, [applyConfig])
   useEffect(() => {
-    const open = () => {
-      if (legalDocumentAtPath(window.location.pathname)) {
-        window.location.assign(`${import.meta.env.BASE_URL}admin`)
-        return
-      }
-      setView(admin ? "admin" : "admin-login")
-    }
     const key = (event: KeyboardEvent) => {
       if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "a") {
         event.preventDefault()
-        open()
+        navigate(storePaths.admin)
       }
     }
-    const hash = () => {
-      if (adminLocation()) open()
-    }
+    const sync = () => setRoute(readStoreRoute())
     const expired = () => {
       setAdmin(null)
       setAdminProducts([])
-      setView("admin-login")
     }
     window.addEventListener("keydown", key)
-    window.addEventListener("hashchange", hash)
+    window.addEventListener("hashchange", sync)
+    window.addEventListener("popstate", sync)
     window.addEventListener("vc:unauthorized", expired)
     return () => {
       window.removeEventListener("keydown", key)
-      window.removeEventListener("hashchange", hash)
+      window.removeEventListener("hashchange", sync)
+      window.removeEventListener("popstate", sync)
       window.removeEventListener("vc:unauthorized", expired)
     }
-  }, [admin])
-  const goCatalog = () => {
-    setView("catalog")
-    window.scrollTo(0, 0)
-    if (admin)
-      api
-        .products()
-        .then(({ products }) => setProducts(products))
-        .catch(() => setError("No se pudo actualizar el catálogo"))
-  }
-  const openProduct = (product: Product) => {
-    setSelected(product)
-    setView("detail")
-    window.scrollTo(0, 0)
-  }
-  const openNotices = () => {
-    if (view !== "admin" && view !== "admin-login" && view !== "notices")
-      setNoticesReturnView(view)
-    setView("notices")
-    window.scrollTo(0, 0)
-  }
-  const openContact = () => {
-    setView("contact")
-    window.scrollTo(0, 0)
-  }
+  }, [navigate])
+  const goCatalog = () => navigate(storePaths.catalog)
+  const productPath = (id: string) => `${storePaths.catalog}?equipo=${encodeURIComponent(id)}`
+  const openProduct = (product: Product) => navigate(productPath(product.id))
+  const openNotices = () => navigate(storePaths.notices)
+  const openContact = () => navigate(storePaths.contact)
   const logout = async () => {
     try {
       await api.logout()
       setAdmin(null)
       setAdminProducts([])
-      setView("catalog")
-      history.replaceState(null, "", "/")
+      navigate(storePaths.catalog, { replace: true })
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo cerrar la sesión")
     }
@@ -181,11 +157,18 @@ export default function App() {
   )
   const legalDocument = legalDocumentAtPath(window.location.pathname)
   if (legalDocument) return withA11yShell(legalDocument, <LegalPage document={legalDocument} />)
-  if (view === "welcome" || (view === "notices" && noticesReturnView === "welcome"))
+  if (view === "not-found")
+    return withA11yShell("not-found", <main id="main-content" tabIndex={-1} className="catalog page-enter">
+      <div className="empty-state">
+        <h1>Página no encontrada</h1>
+        <a className="btn btn-primary" href={storeHref(storePaths.catalog)} onClick={(event) => followStoreLink(event, goCatalog)}>Ver catálogo</a>
+      </div>
+    </main>)
+  if (view === "welcome")
     return withA11yShell(
       "intro",
       <IntroFlow
-        active={view === "notices" ? "notices" : "welcome"}
+        active="welcome"
         configRevision={configRevision}
         onSkip={goCatalog}
         onContinue={goCatalog}
@@ -210,10 +193,7 @@ export default function App() {
         </main>
       ) : (
         <AdminLogin
-          onLogin={(a) => {
-            setAdmin(a)
-            setView("admin")
-          }}
+          onLogin={setAdmin}
           onBack={goCatalog}
         />
       ),
@@ -228,6 +208,7 @@ export default function App() {
           setAdminView(v)
           setInventoryOrder(null)
           setError("")
+          window.scrollTo(0, 0)
         }}
         onLogout={() => void logout()}
       >
@@ -247,7 +228,11 @@ export default function App() {
             <Inventory
               products={adminProducts}
               onChanged={refresh}
-              onOpenOrder={(order) => { setInventoryOrder(order); setAdminView("orders") }}
+              onOpenOrder={(order) => {
+                setInventoryOrder(order)
+                setAdminView("orders")
+                window.scrollTo(0, 0)
+              }}
             />
           ))}
         {adminView === "orders" && <OrdersPage products={adminProducts} onChanged={refresh} initialOrder={inventoryOrder} />}
@@ -260,6 +245,13 @@ export default function App() {
         )}
       </AdminShell>,
     )
+  if ((view === "detail" || view === "checkout") && !selected)
+    return withA11yShell("missing-product", <main id="main-content" tabIndex={-1} className="catalog page-enter">
+      {loading || error ? loadState : <div className="empty-state" role="status">
+        <h1>Este equipo ya no aparece en el catálogo</h1>
+        <a className="btn btn-primary" href={storeHref(storePaths.catalog)} onClick={(event) => followStoreLink(event, goCatalog)}>Ver catálogo</a>
+      </div>}
+    </main>)
   if (view === "detail" && selected)
     return withA11yShell(
       `detail-${selected.id}`,
@@ -268,7 +260,7 @@ export default function App() {
         product={selected}
         products={products}
         onBack={goCatalog}
-        onBuy={() => setView("checkout")}
+        onBuy={() => navigate(`${productPath(selected.id)}&paso=solicitud`)}
         onSelect={openProduct}
         onOpenNotices={openNotices}
         onOpenContact={openContact}
@@ -279,10 +271,11 @@ export default function App() {
       `checkout-${selected.id}`,
       <Checkout
         product={selected}
-        onBack={() => setView("detail")}
+        onBack={() => navigate(productPath(selected.id), { replace: true })}
         onComplete={(data) => {
-          setConfirmation(data)
-          setView("success")
+          const key = crypto.randomUUID()
+          setReceipt({ key, data })
+          navigate(storePaths.catalog, { replace: true, confirmationKey: key })
         }}
         onOpenNotices={openNotices}
         onOpenContact={openContact}

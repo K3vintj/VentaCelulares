@@ -30,7 +30,7 @@ Abre la [tienda local](http://localhost:8443) o el [panel local](http://localhos
 
 ## Trabajar en el entorno de pruebas
 
-Trabaja en `develop` para probar cambios antes de publicarlos. La página de pruebas tiene un Worker propio. Para habilitar pedidos, fotos y el panel, este Worker requiere su propio proyecto de Supabase y credenciales de pruebas. [Página de pruebas](https://ventacelulares-staging.carloscarmona4554.workers.dev)
+Trabaja en `develop` para probar cambios antes de publicarlos. El Worker `ventacelulares-staging` usa el Supabase `ventacelulares-staging` de la organización Alexxzino Store Pruebas. Allí se guardan el catálogo, el acceso administrativo y los pedidos ficticios. [Página de pruebas](https://ventacelulares-staging.carloscarmona4554.workers.dev)
 
 Con Wrangler autenticado, publica el Worker de pruebas desde la raíz del repositorio.
 
@@ -42,9 +42,17 @@ if ($LASTEXITCODE -ne 0) { throw 'Falló la compilación' }
 node platform/node_modules/wrangler/bin/wrangler.js deploy --config platform/wrangler.staging.jsonc --keep-vars
 ```
 
-El usuario del acceso a la página es `pruebas`. La contraseña se configura en el secreto `STAGING_PASSWORD` del Worker. El panel `/admin` usa la cuenta del Supabase de pruebas. Usa productos y pedidos ficticios en este entorno.
+El usuario del acceso a la página es `pruebas`. La contraseña se configura en el secreto `STAGING_PASSWORD` del Worker. El panel `/admin` usa la cuenta del Supabase de pruebas. En la computadora donde se hizo el despliegue, ambos accesos están en `platform/.env.staging-access`, que Git ignora. Usa productos y pedidos ficticios en este entorno.
 
-Para preparar la primera base vacía de pruebas, `node platform/prepare-staging-schema.mjs` genera `platform/output/staging-schema.sql` a partir de las migraciones. Aplica ese archivo al proyecto de pruebas y configura su bucket `products`, su administrador y la función `store-api`. Carga el secreto compartido `STORE_GATEWAY_SECRET` en la función y el Worker de pruebas. Las variables `STAGING_PROJECT_REF` y `STORE_API_URL` del Worker deben apuntar a ese mismo proyecto.
+Para desplegar cambios de backend en pruebas, genera los módulos compartidos y publica la función solo en el proyecto de pruebas.
+
+```powershell
+node scripts/prepare-edge.mjs
+if ($LASTEXITCODE -ne 0) { throw 'Falló la preparación de la función' }
+npx --yes supabase@3.2.0 functions deploy store-api --remote=ypcvdafowgebivrvlxaq --use-api --no-verify-jwt --yes
+```
+
+Si estás preparando otra base vacía de pruebas, `node platform/prepare-staging-schema.mjs` genera `platform/output/staging-schema.sql` a partir de las migraciones. Aplica ese archivo en la base nueva, configura su bucket `products`, vincula su administrador y despliega `store-api`. Carga un `STORE_GATEWAY_SECRET` propio en la función y el Worker. Las variables `STAGING_PROJECT_REF` y `STORE_API_URL` del Worker deben apuntar al mismo proyecto de pruebas.
 
 Cuando termines de probar, abre un pull request de `develop` hacia `conexion-backend`. Publica en producción después de aprobarlo.
 

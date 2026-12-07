@@ -5,6 +5,10 @@
   "compatibility_date": "2026-11-20",
   "workers_dev": true,
   "preview_urls": false,
+  "vars": {
+    "STAGING_PROJECT_REF": "ypcvdafowgebivrvlxaq",
+    "STORE_API_URL": "https://ypcvdafowgebivrvlxaq.supabase.co/functions/v1/store-api"
+  },
   "assets": {
     "directory": "../dist",
     "binding": "ASSETS",

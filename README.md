@@ -9,7 +9,7 @@ La venta se coordina por fuera de la web. El administrador publica equipos, sube
 Requiere Node.js 24, pnpm 10.34.3 y Git LFS para descargar los archivos gráficos. Ejecuta los comandos de PowerShell desde la raíz del repositorio.
 
 ```powershell
-git switch conexion-backend
+git switch develop
 git lfs install
 git lfs pull
 pnpm install --frozen-lockfile
@@ -28,13 +28,33 @@ pnpm run dev
 
 Abre la [tienda local](http://localhost:8443) o el [panel local](http://localhost:8443/admin). También puedes abrir el acceso administrativo con `#admin` o `Ctrl+Shift+A`.
 
-## Subir cambios a GitHub
+## Trabajar en el entorno de pruebas
 
-Antes de editar, sincroniza `conexion-backend`.
+Trabaja en `develop` para probar cambios antes de publicarlos. La página de pruebas tiene un Worker propio. Para habilitar pedidos, fotos y el panel, este Worker requiere su propio proyecto de Supabase y credenciales de pruebas. [Página de pruebas](https://ventacelulares-staging.carloscarmona4554.workers.dev)
+
+Con Wrangler autenticado, publica el Worker de pruebas desde la raíz del repositorio.
 
 ```powershell
-git switch conexion-backend
-git pull --ff-only origin conexion-backend
+git switch develop
+git pull --ff-only origin develop
+npm run build
+if ($LASTEXITCODE -ne 0) { throw 'Falló la compilación' }
+node platform/node_modules/wrangler/bin/wrangler.js deploy --config platform/wrangler.staging.jsonc --keep-vars
+```
+
+El usuario del acceso a la página es `pruebas`. La contraseña se configura en el secreto `STAGING_PASSWORD` del Worker. El panel `/admin` usa la cuenta del Supabase de pruebas. Usa productos y pedidos ficticios en este entorno.
+
+Para preparar la primera base vacía de pruebas, `node platform/prepare-staging-schema.mjs` genera `platform/output/staging-schema.sql` a partir de las migraciones. Aplica ese archivo al proyecto de pruebas y configura su bucket `products`, su administrador y la función `store-api`. Carga el secreto compartido `STORE_GATEWAY_SECRET` en la función y el Worker de pruebas. Las variables `STAGING_PROJECT_REF` y `STORE_API_URL` del Worker deben apuntar a ese mismo proyecto.
+
+Cuando termines de probar, abre un pull request de `develop` hacia `conexion-backend`. Publica en producción después de aprobarlo.
+
+## Subir cambios a GitHub
+
+Antes de editar, sincroniza `develop`.
+
+```powershell
+git switch develop
+git pull --ff-only origin develop
 ```
 
 Después de editar y probar, revisa el diff y prepara únicamente los archivos de tu cambio. Este ejemplo sube un ajuste de estilos.
@@ -47,14 +67,14 @@ git diff --cached
 node scripts/check-staged-secrets.mjs
 if ($LASTEXITCODE -ne 0) { throw 'Revisa los archivos preparados antes de continuar' }
 git commit -m "fix(catalog): ajustar estilos"
-git push origin conexion-backend
+git push origin develop
 ```
 
-Mantén los `.env`, las claves y los respaldos fuera del repositorio. GitHub Actions ejecuta las comprobaciones del proyecto y la publicación de producción se hace desde las CLI. [Comprobaciones en GitHub](https://github.com/K3vintj/VentaCelulares/actions?query=branch%3Aconexion-backend)
+Mantén los `.env`, las claves y los respaldos fuera del repositorio. GitHub Actions ejecuta las comprobaciones del proyecto y la publicación de producción se hace desde las CLI. [Comprobaciones en GitHub](https://github.com/K3vintj/VentaCelulares/actions?query=branch%3Adevelop)
 
 ## Publicar en producción
 
-Publica desde el commit que revisaste en GitHub.
+Publica desde el commit aprobado de `conexion-backend`.
 
 | Qué cambió | Dónde se actualiza |
 |---|---|

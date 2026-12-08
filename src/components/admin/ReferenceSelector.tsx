@@ -18,6 +18,12 @@ export function ReferenceSelector({ form, errors, onChange }: {
   const isAirPods = form.deviceType === "airpods"
   const model = models.find((item) => item.id === form.referenceVariantId?.split("/")[0])
   const color = model?.colors.find((item) => item.id === form.referenceVariantId?.split("/")[1])
+  const airPodsVariant = airPods?.variants?.find((item) => item.chargingCase === form.storage)
+  const preview = airPodsVariant && airPods
+    ? { name: airPods.name, color: "Blanco", hex: "#f5f5f5", url: airPodsVariant.imageUrl, details: [airPodsVariant.chargingCase] }
+    : model && color
+      ? { name: model.name, color: color.name, hex: color.hex, url: color.imageUrl, details: [`${model.cameraLayout} · ${model.displayInches} pulgadas`, model.material] }
+      : null
   const selectModel = (selected: LibraryModel) => {
     const selectedColor = selected.colors.find((item) => item.name === form.color) || selected.colors[0]!
     onChange({
@@ -28,9 +34,7 @@ export function ReferenceSelector({ form, errors, onChange }: {
   }
   return (
     <div className="reference-selector">
-      <p className="form-section-copy">{isAirPods
-        ? "Selecciona el estuche correspondiente y agrega fotos reales de la unidad al final del formulario."
-        : "Los iPhone usan una imagen de biblioteca por modelo y color. Puedes agregar fotos reales al final del formulario."}</p>
+      <p className="form-section-copy">Selecciona el modelo y su variante para ver la foto de referencia.</p>
       {loading && <p role="status">Cargando modelos y colores verificados…</p>}
       {error && <p className="form-banner-error" role="alert">{error} <button className="text-link" type="button" onClick={() => void reload()}>Reintentar biblioteca</button></p>}
       <div className="form-grid">
@@ -38,8 +42,10 @@ export function ReferenceSelector({ form, errors, onChange }: {
             <select required value={isAirPods ? form.name : model?.id || ""} onChange={(event) => {
               const selectedAirPods = airPodsModels.find((item) => item.name === event.target.value)
               if (selectedAirPods) {
+                const chargingCase = selectedAirPods.cases[0] || ""
                 onChange({
-                  name: selectedAirPods.name, deviceType: "airpods", color: "Blanco", storage: selectedAirPods.cases[0] || "", referenceVariantId: null,
+                  name: selectedAirPods.name, deviceType: "airpods", color: "Blanco", storage: chargingCase,
+                  referenceVariantId: selectedAirPods.variants?.find((item) => item.chargingCase === chargingCase)?.id ?? null,
                   battery: "", screenCondition: "No aplica", cameraStatus: "", unlockStatus: "No aplica", biometric: "No aplica",
                   techInfoVerified: false,
                 })
@@ -68,21 +74,26 @@ export function ReferenceSelector({ form, errors, onChange }: {
           </select>
         </Field>
         <Field label={isAirPods ? "Estuche de carga" : "Almacenamiento"} required error={errors.storage}>
-          <select required disabled={!model && !airPods} value={form.storage} onChange={(event) => onChange({ storage: event.target.value })}>
+          <select required disabled={!model && !airPods} value={form.storage} onChange={(event) => {
+            const storage = event.target.value
+            onChange(airPods ? {
+              storage,
+              referenceVariantId: airPods.variants?.find((item) => item.chargingCase === storage)?.id ?? null,
+            } : { storage })
+          }}>
             {(airPods?.cases || model?.storage || [form.storage]).map((value) => <option key={value}>{value}</option>)}
           </select>
         </Field>
       </div>
-      {model && color && (
+      {preview && (
         <div className="reference-preview">
-          <ProductImage src={color.imageUrl} kind="reference" alt={`${model.name}, ${color.name}`} loading="eager" />
+          <ProductImage src={preview.url} kind="reference" alt={`${preview.name}, ${preview.color}${isAirPods ? `, ${form.storage}` : ""}`} loading="eager" />
           <div>
             <span className="eyebrow">Imagen preestablecida</span>
-            <h4>{model.name}</h4>
-            <p className="reference-color"><i style={{ backgroundColor: color.hex }} />{color.name}</p>
-            <p>{model.cameraLayout} · {model.displayInches} pulgadas</p>
-            <p>{model.material}</p>
-            <small>Se reutiliza esta imagen sin subir archivos. Las fotos reales de la unidad se pueden agregar como complemento.</small>
+            <h4>{preview.name}</h4>
+            <p className="reference-color"><i style={{ backgroundColor: preview.hex }} />{preview.color}</p>
+            {preview.details.map((detail) => <p key={detail}>{detail}</p>)}
+            <small>Puedes agregar fotos reales de la unidad al final del formulario.</small>
           </div>
         </div>
       )}

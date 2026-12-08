@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { iphoneModels, matchingReference, referenceIsAvailable, resolveReference } from "../catalog/library.js";
+import { AIRPODS_MODELS } from "../catalog/airpods.js";
 import { productSchema } from "../domain.js";
 
 test("library distinguishes real model families and camera layouts", () => {
@@ -51,6 +52,13 @@ test("publishing rejects a photo for another model, finish or capacity", () => {
     referenceVariantId: null, biometric: "NO_APLICA", salePrice: 8000,
   };
   assert(productSchema.safeParse(airPods).success);
+  for (const model of AIRPODS_MODELS) for (const variant of model.variants) {
+    assert(referenceIsAvailable(variant.id), variant.id);
+    assert.equal(resolveReference(variant.id)?.url, variant.imageUrl);
+    assert(productSchema.safeParse({ ...airPods, name: model.name, storage: variant.chargingCase, referenceVariantId: variant.id }).success, variant.id);
+  }
+  assert.equal(productSchema.safeParse({ ...airPods, referenceVariantId: "airpods-3/magsafe-lightning" }).success, false);
+  assert.equal(productSchema.safeParse({ ...airPods, referenceVariantId: "airpods-pro-2/magsafe-lightning" }).success, false);
   assert(productSchema.safeParse({ ...airPods, name: "AirPods Pro 2", storage: "MagSafe (USB-C)" }).success);
   assert.equal(productSchema.safeParse({ ...airPods, storage: "MagSafe (USB-C)" }).success, false);
   assert.equal(productSchema.safeParse({ ...airPods, color: "Rosa" }).success, false);

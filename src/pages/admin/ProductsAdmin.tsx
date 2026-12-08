@@ -161,8 +161,8 @@ export function ProductsAdmin({
       )
         nextErrors.form =
           "No se puede publicar hasta completar las verificaciones comerciales obligatorias"
-      if (isAirPods && !pendingPhotos.length && !hasUnitPhoto) {
-        nextErrors.form = "Agrega al menos una foto real de los AirPods antes de publicar"
+      if (isAirPods && !form.referenceVariantId && !pendingPhotos.length && !hasUnitPhoto) {
+        nextErrors.form = "Selecciona un estuche con imagen de referencia o agrega una foto real antes de publicar"
       }
     }
     setErrors(nextErrors)
@@ -225,7 +225,7 @@ export function ProductsAdmin({
           const index = current.indexOf(file)
           return current.filter((_, i) => i !== index)
         }),
-        Boolean(editedProduct?.isPublished && (!isAirPods || hasUnitPhoto)),
+        Boolean(editedProduct?.isPublished && (!isAirPods || hasUnitPhoto || form.referenceVariantId)),
       )
       await refresh()
       if (!isEditing && !publish) {
@@ -701,7 +701,7 @@ export function ProductsAdmin({
                 </Field>
               </section>
               <section className="form-section">
-                <h3>{isAirPods ? "Fotos reales de los AirPods" : "Fotos reales del equipo (opcional)"}</h3>
+                <h3>Fotos reales del equipo (opcional)</h3>
                 <PhotoManager
                   product={editedProduct}
                   onChanged={refresh}

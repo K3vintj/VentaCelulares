@@ -56,3 +56,19 @@ for (const model of models) {
 }
 await writeFile("docs/product-library/sources.json", JSON.stringify({ verifiedOn: "2026-11-15", identificationSource: "https://support.apple.com/es-es/108044", photoSource: "https://www.apple.com/iphone/compare/", assets: assets.sort((a, b) => a.variantId.localeCompare(b.variantId)) }, null, 2) + "\n");
 console.log(`Prepared ${assets.length} verified photographs; opaque pixels unchanged.`);
+
+const airPods = JSON.parse(await readFile("backend/src/catalog/airpods-library.json", "utf8"));
+for (const photo of airPods.photos) {
+  const url = new URL(photo.sourceUrl);
+  if (url.protocol !== "https:" || url.hostname !== "cdsassets.apple.com" ||
+    !/^\/product-library\/[a-z0-9-]+-v\d+\.webp$/.test(photo.imageUrl)) throw new Error("Unverified AirPods source or asset path");
+  const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+  if (!response.ok) throw new Error(`Photo unavailable: ${photo.id}`);
+  const original = Buffer.from(await response.arrayBuffer());
+  if (hash(original) !== photo.sourceSha256) throw new Error(`Review the changed AirPods original: ${photo.id}`);
+  const { data, info: { width, height } } = await sharp(original).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const image = await sharp(data, { raw: { width, height, channels: 4 } }).webp({ lossless: true, effort: 6 }).toBuffer();
+  if (hash(image) !== photo.assetSha256) throw new Error(`Review the changed AirPods asset: ${photo.id}`);
+  await writeFile(`public${photo.imageUrl}`, image);
+}
+console.log(`Prepared ${airPods.photos.length} AirPods photos with their original transparency.`);

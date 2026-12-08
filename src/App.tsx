@@ -10,6 +10,7 @@ import { AdminShell } from "@/pages/admin/AdminShell"
 import { AuditPage } from "@/pages/admin/AuditPage"
 import { ConfigPage } from "@/pages/admin/ConfigPage"
 import { Dashboard } from "@/pages/admin/Dashboard"
+import { DiscountsAdmin } from "@/pages/admin/DiscountsAdmin"
 import { Inventory } from "@/pages/admin/Inventory"
 import { OrdersPage } from "@/pages/admin/OrdersPage"
 import { ProductsAdmin } from "@/pages/admin/ProductsAdmin"
@@ -220,6 +221,14 @@ export default function App() {
             {loading && loadState}
             <ProductsAdmin products={adminProducts} refresh={refresh} />
           </>
+        )}
+        {adminView === "discounts" && (
+          <DiscountsAdmin
+            products={adminProducts}
+            loading={loading}
+            onRefresh={refresh}
+            onSaved={(id, prices) => setAdminProducts((items) => items.map((item) => item.id === id ? { ...item, ...prices } : item))}
+          />
         )}
         {adminView === "inventory" &&
           (loading ? (

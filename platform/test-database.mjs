@@ -33,11 +33,17 @@ try {
     set role anon;
   `)
   await assert.rejects(db.query("select public.vc_store_call('public.products')"), { code: "42501" })
+  await assert.rejects(db.query("select public.vc_store_update_discount('VC-TEST',800,1000,null,null)"), { code: "42501" })
   await db.exec("set role authenticated")
   await assert.rejects(db.query("select public.vc_store_call('admin.orders')"), { code: "42501" })
   await db.exec("set role service_role")
   const call = async (operation, args = {}, actor = "test-admin") => {
     const { rows } = await db.query("select public.vc_store_call($1,$2::jsonb,$3) as result", [operation, JSON.stringify(args), actor])
+    return rows[0].result
+  }
+  const discount = async (id, offer, price, previousOffer, actor = "test-admin") => {
+    const { rows } = await db.query("select public.vc_store_update_discount($1,$2,$3,$4,$5) as result",
+      [id, offer, price, previousOffer, actor])
     return rows[0].result
   }
   const userId = "00000000-0000-4000-8000-000000000001"
@@ -66,17 +72,24 @@ try {
   await call("admin.product.update", { id: created.id, product: { ...product, price: 1100, salePrice: 850 } })
   await call("admin.product.update", { id: created.id, product: { ...product, price: 1100 } })
   assert.equal((await call("public.product", { id: product.sku })).product.salePrice, 850)
+  await assert.rejects(discount(product.sku, 700, 1100, 850, null), { code: "P0001", detail: "401" })
+  await assert.rejects(discount(product.sku, 1100, 1100, 850), { code: "P0001", detail: "400" })
+  await assert.rejects(discount(product.sku, 800, 1050, 850), { code: "P0001", detail: "409" })
+  assert.deepEqual(await discount(product.sku, 800, 1100, 850), { price: 1100, salePrice: 800 })
+  assert.deepEqual(await discount(product.sku, 800, 1100, 850), { price: 1100, salePrice: 800 })
+  assert.equal((await call("admin.audit", { action: "update_discount" })).total, 1)
+  await assert.rejects(discount(product.sku, 750, 1100, 850), { code: "P0001", detail: "409" })
   const { photo } = await call("admin.photo.add", { id: product.sku, url: "https://example.invalid/photo.jpg", storageKey: "test/photo.jpg" })
   await call("admin.photo.reorder", { id: product.sku, photoIds: [photo.id] })
   assert.equal((await call("admin.photo.remove", { id: product.sku, photoId: photo.id })).storageKey, "test/photo.jpg")
   const request = { productId: product.sku, requestKey: crypto.randomUUID(), customerName: "Cliente de prueba", customerPhone: "0000000000", deliveryMode: "local" }
   const { order } = await call("public.order.create", request)
-  assert.equal(order.priceSnapshot, 850)
-  await call("admin.product.update", { id: created.id, product: { ...product, price: 1100, salePrice: null } })
+  assert.equal(order.priceSnapshot, 800)
+  await discount(product.sku, null, 1100, 800)
   assert.equal((await call("public.product", { id: product.sku })).product.salePrice, null)
   const repeated = (await call("public.order.create", request)).order
   assert.equal(repeated.id, order.id)
-  assert.equal(repeated.priceSnapshot, 850)
+  assert.equal(repeated.priceSnapshot, 800)
   await call("admin.reserve", { productId: product.sku, expectedStatus: "Disponible", orderId: order.id })
   assert.equal((await call("admin.orders", { status: "confirmada", deliveryStatus: "pendiente" })).total, 1)
   assert.equal((await call("admin.products")).products[0].linkedOrder.id, order.id)
@@ -96,6 +109,7 @@ try {
   assert.equal((await call("admin.audit", { action: "sale", limit: 1 })).total, 1)
   await call("admin.product.archive", { id: product.sku })
   assert.equal((await call("public.products")).total, 0)
+  await assert.rejects(discount(product.sku, 750, 1100, null), { code: "P0001", detail: "404" })
   const airPods = { ...product, sku: "VC-TEST-AIRPODS", name: "AirPods Pro 2", storage: "MagSafe (USB-C)",
     color: "Blanco", battery: "N/D", screenCondition: "No aplica", cameraStatus: "Audio y micrófonos revisados",
     biometric: "NO_APLICA", unlockStatus: "No aplica", referenceVariantId: null, isPublished: false, salePrice: 800 }

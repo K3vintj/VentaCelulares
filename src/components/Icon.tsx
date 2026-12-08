@@ -75,6 +75,12 @@ const iconPaths: Record<string, ReactNode> = {
       <path d="M12 11v10" />
     </>
   ),
+  tag: (
+    <>
+      <path d="M3 4h8l10 10-7 7L3 10V4Z" />
+      <circle cx="7.5" cy="8" r="1" />
+    </>
+  ),
   orders: (
     <>
       <rect x="5" y="3" width="14" height="18" rx="2" />

@@ -1,10 +1,10 @@
 import { ProductCard } from "@/components/store/ProductCard"
+import { ProductPrice } from "@/components/store/ProductPrice"
 import { StoreFooter } from "@/components/store/StoreFooter"
 import { StoreHeader } from "@/components/store/StoreHeader"
 import { Button, ConditionBadge, Icon, StatusBadge } from "@/components/ui"
 import { commercialConfig, getProductWarrantyText, openWhatsApp } from "@/config/commercial"
 import type { Product } from "@/types/models"
-import { mxn } from "@/utils/format"
 import { getConditionLabel, normalizeCondition } from "@/utils/products"
 import { useState } from "react"
 import { ProductImage } from "@/components/ProductImage"
@@ -32,6 +32,7 @@ export function Detail({
     : [{ id: "cover", url: product.image, kind: product.imageKind }]
   const currentPhoto = productPhotos[photo] || productPhotos[0]!
   const condition = normalizeCondition(product.condition)
+  const isAirPods = product.deviceType === "airpods"
   const conditionDisplay = product.conditionNote
     ? `${getConditionLabel(condition)} · ${product.conditionNote}`
     : getConditionLabel(condition)
@@ -39,29 +40,33 @@ export function Detail({
     ? product.battery
     : `${product.battery} · No verificada`
   const specs = [
-    ["Capacidad", product.storage],
+    [isAirPods ? "Estuche de carga" : "Capacidad", product.storage],
     ["Color", product.color],
-    ["Salud de batería", batteryLabel],
+    ...(!isAirPods || product.battery !== "N/D" ? [["Salud de batería", batteryLabel]] : []),
     ["Condición comercial", conditionDisplay],
     ["Estado físico", product.physicalCondition || "No indicado"],
-    [
-      "Estado de pantalla",
-      product.techInfoVerified
-        ? product.screenCondition || "No indicado"
-        : `${product.screenCondition || "No indicado"} · No verificado`,
-    ],
-    [
-      "Cámaras",
-      product.techInfoVerified
-        ? product.cameraStatus || "No indicado"
-        : `${product.cameraStatus || "No indicado"} · No verificado`,
-    ],
-    ["Face ID / Touch ID", product.biometric],
-    ["Liberación", product.unlockStatus || "No indicado"],
+    ...(isAirPods
+      ? [["Audio y micrófonos", product.cameraStatus || "No indicado"]]
+      : [
+          [
+            "Estado de pantalla",
+            product.techInfoVerified
+              ? product.screenCondition || "No indicado"
+              : `${product.screenCondition || "No indicado"} · No verificado`,
+          ],
+          [
+            "Cámaras",
+            product.techInfoVerified
+              ? product.cameraStatus || "No indicado"
+              : `${product.cameraStatus || "No indicado"} · No verificado`,
+          ],
+          ["Face ID / Touch ID", product.biometric],
+          ["Liberación", product.unlockStatus || "No indicado"],
+          ["Liberación (política)", commercialConfig.policies.unlockedText],
+        ]),
     ["Reparaciones / piezas", product.repairHistory || "No indicado"],
     ["Accesorios", product.accessories || "No indicado"],
     ["Garantía comercial", getProductWarrantyText(product.warrantyDays)],
-    ["Liberación (política)", commercialConfig.policies.unlockedText],
   ]
   return (
     <main id="main-content" tabIndex={-1} className="detail page-enter">
@@ -111,9 +116,7 @@ export function Detail({
             <span className="sku">{product.id}</span>
             <h1>{product.name}</h1>
             <p>{conditionDisplay}</p>
-            <strong>
-              {mxn(product.price)} <small>MXN</small>
-            </strong>
+            <ProductPrice product={product} currency />
           </div>
           <p className="detail-description">{product.description}</p>
           {!product.techInfoVerified && (

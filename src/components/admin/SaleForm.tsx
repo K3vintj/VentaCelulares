@@ -1,6 +1,7 @@
 import { Field } from "@/components/ui"
 import { api } from "@/services/api"
 import type { Order, Product } from "@/types/models"
+import { effectivePrice } from "@/utils/products"
 import type { FormEvent } from "react"
 import { useState } from "react"
 
@@ -19,7 +20,7 @@ export function SaleForm({
     order?.productId || products[0]?.dbId || "",
   )
   const [price, setPrice] = useState(
-    String(order?.priceSnapshot || products[0]?.price || ""),
+    String(order?.priceSnapshot ?? (products[0] ? effectivePrice(products[0]) : "")),
   )
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("")
@@ -60,12 +61,8 @@ export function SaleForm({
               value={productId}
               onChange={(e) => {
                 setProductId(e.target.value)
-                setPrice(
-                  String(
-                    products.find((p) => p.dbId === e.target.value)?.price ||
-                      "",
-                  ),
-                )
+                const product = products.find((p) => p.dbId === e.target.value)
+                setPrice(product ? String(effectivePrice(product)) : "")
               }}
             >
               <option value="">Selecciona un equipo</option>

@@ -1,14 +1,16 @@
-import type { BiometricOption, DeviceCondition, Status } from "@/types/models"
+import type { BiometricOption, DeviceCondition, DeviceType, Status } from "@/types/models"
 
 export type ProductFormValues = {
   id: string
   name: string
+  deviceType: DeviceType
   storage: string
   color: string
   referenceVariantId: string | null
   condition: DeviceCondition
   conditionNote: string
   price: string
+  salePrice: string
   status: Status
   battery: string
   warrantyDays: string

@@ -1,8 +1,8 @@
 import { Button, ConditionBadge, Icon, StatusBadge } from "@/components/ui"
 import type { Product } from "@/types/models"
-import { mxn } from "@/utils/format"
 import { normalizeCondition } from "@/utils/products"
 import { ProductImage } from "@/components/ProductImage"
+import { ProductPrice } from "@/components/store/ProductPrice"
 
 export function ProductCard({
   product,
@@ -42,11 +42,11 @@ export function ProductCard({
           )}
           <h3>{product.name}</h3>
         </div>
-        <strong className="product-price">{mxn(product.price)}</strong>
+        <ProductPrice product={product} className="product-price" />
         <div className="product-meta">
           <span>{product.storage}</span>
           <span>{product.color}</span>
-          <span>Batería {product.battery}</span>
+          {(product.deviceType !== "airpods" || product.battery !== "N/D") && <span>Batería {product.battery}</span>}
         </div>
         <Button
           variant="secondary"

@@ -20,7 +20,10 @@ try {
       else await db.exec(statement.sql)
     }
   }
-  await db.exec(await readFile(new URL("../supabase/migrations/202611200001_store_platform.sql", import.meta.url), "utf8"))
+  const edgeMigrations = new URL("../supabase/migrations/", import.meta.url)
+  for (const migration of (await readdir(edgeMigrations)).filter((name) => name.endsWith(".sql")).sort()) {
+    await db.exec(await readFile(new URL(migration, edgeMigrations), "utf8"))
+  }
   await db.exec(`
     insert into public."AdminUser"(id,email,name,"passwordHash","updatedAt")
       values('test-admin','admin@example.invalid','Admin de prueba','test',now());
@@ -58,12 +61,22 @@ try {
   const { product: created } = await call("admin.product.create", { product })
   const { product: updated } = await call("admin.product.update", { id: created.id, product: { ...product, price: 1100 } })
   assert.equal(updated.price, 1100)
+  assert.equal(updated.salePrice, null)
+  await assert.rejects(call("admin.product.update", { id: created.id, product: { ...product, salePrice: 1000 } }), { code: "P0001", detail: "400" })
+  await call("admin.product.update", { id: created.id, product: { ...product, price: 1100, salePrice: 850 } })
+  await call("admin.product.update", { id: created.id, product: { ...product, price: 1100 } })
+  assert.equal((await call("public.product", { id: product.sku })).product.salePrice, 850)
   const { photo } = await call("admin.photo.add", { id: product.sku, url: "https://example.invalid/photo.jpg", storageKey: "test/photo.jpg" })
   await call("admin.photo.reorder", { id: product.sku, photoIds: [photo.id] })
   assert.equal((await call("admin.photo.remove", { id: product.sku, photoId: photo.id })).storageKey, "test/photo.jpg")
   const request = { productId: product.sku, requestKey: crypto.randomUUID(), customerName: "Cliente de prueba", customerPhone: "0000000000", deliveryMode: "local" }
   const { order } = await call("public.order.create", request)
-  assert.equal((await call("public.order.create", request)).order.id, order.id)
+  assert.equal(order.priceSnapshot, 850)
+  await call("admin.product.update", { id: created.id, product: { ...product, price: 1100, salePrice: null } })
+  assert.equal((await call("public.product", { id: product.sku })).product.salePrice, null)
+  const repeated = (await call("public.order.create", request)).order
+  assert.equal(repeated.id, order.id)
+  assert.equal(repeated.priceSnapshot, 850)
   await call("admin.reserve", { productId: product.sku, expectedStatus: "Disponible", orderId: order.id })
   assert.equal((await call("admin.orders", { status: "confirmada", deliveryStatus: "pendiente" })).total, 1)
   assert.equal((await call("admin.products")).products[0].linkedOrder.id, order.id)
@@ -71,6 +84,7 @@ try {
   await call("admin.order.status", { id: order.id, status: "cancelada" })
   assert.equal((await call("public.product", { id: product.sku })).product.status, "Disponible")
   const { order: reserved } = await call("admin.reserve", { ...request, requestKey: crypto.randomUUID(), expectedStatus: "Disponible" })
+  assert.equal(reserved.priceSnapshot, 1100)
   const sale = { orderId: reserved.id, productId: product.sku, finalPrice: 1100, paymentMethod: "Efectivo" }
   await call("admin.sale.create", sale)
   await assert.rejects(call("admin.sale.create", sale), { code: "P0001", detail: "409" })
@@ -82,6 +96,19 @@ try {
   assert.equal((await call("admin.audit", { action: "sale", limit: 1 })).total, 1)
   await call("admin.product.archive", { id: product.sku })
   assert.equal((await call("public.products")).total, 0)
+  const airPods = { ...product, sku: "VC-TEST-AIRPODS", name: "AirPods Pro 2", storage: "MagSafe (USB-C)",
+    color: "Blanco", battery: "N/D", screenCondition: "No aplica", cameraStatus: "Audio y micrófonos revisados",
+    biometric: "NO_APLICA", unlockStatus: "No aplica", referenceVariantId: null, isPublished: false, salePrice: 800 }
+  const { product: draft } = await call("admin.product.create", { product: airPods })
+  await assert.rejects(call("admin.product.update", { id: draft.id, product: { ...airPods, isPublished: true } }), { code: "P0001", detail: "400" })
+  await call("admin.photo.add", { id: draft.id, url: "https://example.invalid/airpods.jpg", storageKey: "test/airpods.jpg" })
+  await call("admin.product.update", { id: draft.id, product: { ...airPods, isPublished: true } })
+  const { product: publishedAirPods } = await call("public.product", { id: draft.id })
+  assert.equal(publishedAirPods.name, airPods.name)
+  assert.equal(publishedAirPods.storage, airPods.storage)
+  assert.equal(publishedAirPods.photos.length, 1)
+  const { order: airPodsOrder } = await call("admin.reserve", { ...request, requestKey: crypto.randomUUID(), productId: draft.id, expectedStatus: "Disponible" })
+  assert.equal(airPodsOrder.priceSnapshot, airPods.salePrice)
   const rate = () => db.query("select public.vc_store_rate('test',1,60) as allowed")
   assert.equal((await rate()).rows[0].allowed, true)
   assert.equal((await rate()).rows[0].allowed, false)

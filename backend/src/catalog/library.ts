@@ -6,6 +6,7 @@ import models from "./iphone-library.json" with { type: "json" };
 
 export { iphoneModels, normalize, resolveReference } from "./references.js";
 import { normalize, resolveReference } from "./references.js";
+import { AIRPODS_MODELS } from "./airpods.js";
 export function referenceIsAvailable(id: string) {
   const reference = resolveReference(id);
   if (!reference) return false;
@@ -22,5 +23,5 @@ export function matchingReference(name: string, color: string) {
 export const library = Router();
 library.get("/", (_req, res) => {
   res.setHeader("Cache-Control", "public, max-age=300");
-  res.json({ models: models.map((model) => ({ ...model, available: model.colors.every((color) => referenceIsAvailable(`${model.id}/${color.id}`)) })) });
+  res.json({ airPods: AIRPODS_MODELS, models: models.map((model) => ({ ...model, available: model.colors.every((color) => referenceIsAvailable(`${model.id}/${color.id}`)) })) });
 });

@@ -3,13 +3,13 @@ import { Brand, FooterLinks } from "@/components/store/FlowLayout"
 import { Field } from "@/components/ui"
 import { api, ApiError } from "@/services/api"
 import type { OrderConfirmation, Product } from "@/types/models"
-import { mxn as money } from "@/utils/format"
 import type { FormEvent } from "react"
 import { useState } from "react"
 import { useRef } from "react"
 import { errorMessage } from "@/utils/errors"
 import { LegalLink } from "@/components/legal/LegalLink"
 import { ProductImage } from "@/components/ProductImage"
+import { ProductPrice } from "@/components/store/ProductPrice"
 
 export function Checkout({
   product,
@@ -83,7 +83,7 @@ export function Checkout({
               <p>
                 {product.storage} · {product.color}
               </p>
-              <strong>{money(product.price)}</strong>
+              <ProductPrice product={product} />
             </div>
           </div>
           <div className="request-note">

@@ -1,6 +1,8 @@
 export type Status = "Disponible" | "Reservado" | "Vendido"
 export type DeviceCondition = "nuevo" | "seminuevo" | "usado"
 export type BiometricOption = "Face ID" | "Touch ID" | "No aplica"
+export type DeviceType = "iphone" | "airpods"
+export type AirPodsModel = { name: string; cases: string[] }
 export type LibraryColor = { id: string; name: string; hex: string; index: number; imageUrl: string }
 export type LibraryModel = {
   id: string
@@ -28,12 +30,14 @@ export type Product = {
   id: string
   dbId?: string
   name: string
+  deviceType?: DeviceType
   storage: string
   color: string
   referenceVariantId?: string | null
   imageKind?: "reference" | "unit"
   battery: string
   price: number
+  salePrice?: number | null
   status: Status
   condition: DeviceCondition
   conditionNote?: string | null

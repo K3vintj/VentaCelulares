@@ -5,7 +5,7 @@ import { StoreFooter } from "@/components/store/StoreFooter"
 import { StoreHeader } from "@/components/store/StoreHeader"
 import { Button, Icon } from "@/components/ui"
 import type { DeviceCondition, Product } from "@/types/models"
-import { getConditionLabel, normalizeCondition } from "@/utils/products"
+import { effectivePrice, getConditionLabel, normalizeCondition } from "@/utils/products"
 import { useMemo, useState } from "react"
 
 export function Catalog({
@@ -48,9 +48,9 @@ export function Catalog({
           .includes(query.toLowerCase()),
     )
     if (sort === "Menor precio")
-      return [...result].sort((a, b) => a.price - b.price)
+      return [...result].sort((a, b) => effectivePrice(a) - effectivePrice(b))
     if (sort === "Mayor precio")
-      return [...result].sort((a, b) => b.price - a.price)
+      return [...result].sort((a, b) => effectivePrice(b) - effectivePrice(a))
     return result
   }, [publishedProducts, query, status, conditionFilter, sort])
   const handleClearFilters = () => {
@@ -73,7 +73,7 @@ export function Catalog({
       <section className="catalog-hero" aria-labelledby="catalog-hero-title">
         <div className="catalog-hero-primary">
           <h1 id="catalog-hero-title">
-            Encuentra el iPhone
+            Encuentra el equipo
             <br />
             <em>perfecto para ti.</em>
           </h1>
@@ -84,8 +84,7 @@ export function Catalog({
             Una selección pensada para ti.
           </h2>
           <p className="catalog-hero-support-text">
-            Modelos seleccionados, información transparente y atención personal
-            en cada paso.
+            Compara iPhone y AirPods y consulta el precio, estado y disponibilidad de cada equipo.
           </p>
         </aside>
       </section>
@@ -95,10 +94,10 @@ export function Catalog({
           <span className="sr-only">Buscar equipos</span>
           <input
             type="search"
-            placeholder="Buscar por modelo, color o capacidad"
+            placeholder="Buscar por modelo, color, capacidad o estuche"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Buscar por modelo, color o capacidad"
+            aria-label="Buscar por modelo, color, capacidad o estuche"
             disabled={loading || hasCatalogError || isCatalogEmpty}
           />
         </label>

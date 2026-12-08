@@ -23,7 +23,7 @@ publicOrders.post("/", rateLimit(20, 15 * 60_000), async (req, res) => {
     const folio = createOrderFolio();
     return tx.orm.public.Order.create({
       ...input, productId: p.id, requestKey, folio,
-      productNameSnapshot: `${p.name} · ${p.storage}`, priceSnapshot: p.price,
+      productNameSnapshot: `${p.name} · ${p.storage}`, priceSnapshot: p.salePrice ?? p.price,
       shippingDestination: input.deliveryMode === "envio" ? input.shippingDestination! : null,
     });
   });

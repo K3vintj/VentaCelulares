@@ -43,6 +43,15 @@ test("publishing rejects a photo for another model, finish or capacity", () => {
     { name: "iPhone 15 Pro Max" }, { color: "Rosa" }, { storage: "64 GB" },
     { referenceVariantId: "iphone-15/negro" }, { referenceVariantId: "iphone-18/negro" },
     { techInfoVerified: false }, { verifiedNoReplacedParts: false },
+    { salePrice: 10000 }, { salePrice: 0 }, { salePrice: 5000.5 }, { battery: "N/D" },
   ]) assert.equal(productSchema.safeParse({ ...product, ...patch }).success, false, JSON.stringify(patch));
   assert(productSchema.safeParse({ ...product, name: "Otro teléfono", referenceVariantId: null }).success);
+  const airPods = {
+    ...product, name: "AirPods 3", storage: "Lightning", color: "Blanco", battery: "N/D",
+    referenceVariantId: null, biometric: "NO_APLICA", salePrice: 8000,
+  };
+  assert(productSchema.safeParse(airPods).success);
+  assert(productSchema.safeParse({ ...airPods, name: "AirPods Pro 2", storage: "MagSafe (USB-C)" }).success);
+  assert.equal(productSchema.safeParse({ ...airPods, storage: "MagSafe (USB-C)" }).success, false);
+  assert.equal(productSchema.safeParse({ ...airPods, color: "Rosa" }).success, false);
 });

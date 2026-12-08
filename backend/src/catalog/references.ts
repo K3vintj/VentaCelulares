@@ -1,4 +1,5 @@
 import models from "./iphone-library.json" with { type: "json" };
+export { AIRPODS_MODELS, getAirPodsModel } from "./airpods.js";
 export type LibraryModel = (typeof models)[number];
 export const iphoneModels = models;
 export const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();

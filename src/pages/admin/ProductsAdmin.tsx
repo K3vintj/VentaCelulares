@@ -13,7 +13,7 @@ import { saveProductWithPhotos } from "@/utils/save-product-with-photos"
 import { CONDITION_LABELS, createProductDefaults, DEVICE_CONDITIONS, normalizeCondition } from "@/utils/products"
 import { ProductPrice } from "@/components/store/ProductPrice"
 import type { ChangeEvent, FormEvent } from "react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 export function ProductsAdmin({
   products,
@@ -28,6 +28,7 @@ export function ProductsAdmin({
   const [query, setQuery] = useState("")
   const [modal, setModal] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const initialSalePrice = useRef<number | null>(null)
   const [form, setForm] = useState<ProductFormValues>(() =>
     buildEmptyProductForm(
       `VC-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
@@ -53,6 +54,7 @@ export function ProductsAdmin({
     setPendingPhotos([])
   }
   const handleOpenCreate = () => {
+    initialSalePrice.current = null
     setPendingPhotos([])
     setEditingId(null)
     setErrors({})
@@ -64,6 +66,7 @@ export function ProductsAdmin({
     setModal(true)
   }
   const handleOpenEdit = (product: Product) => {
+    initialSalePrice.current = product.salePrice ?? null
     setPendingPhotos([])
     setEditingId(product.id)
     setErrors({})
@@ -171,6 +174,7 @@ export function ProductsAdmin({
       batteryNumber === null || Number.isNaN(batteryNumber)
         ? ""
         : `${Math.round(batteryNumber)}%`
+    const salePrice = form.salePrice.trim() ? Number(form.salePrice) : null
     return {
       ...createProductDefaults(),
       id:
@@ -181,7 +185,7 @@ export function ProductsAdmin({
       referenceVariantId: form.referenceVariantId,
       battery: batteryLabel || "N/D",
       price: Number(form.price),
-      salePrice: form.salePrice.trim() ? Number(form.salePrice) : null,
+      salePrice: isEditing && salePrice === initialSalePrice.current ? undefined : salePrice,
       status: form.status,
       condition: normalizeCondition(form.condition),
       conditionNote: form.conditionNote.trim() || undefined,
@@ -213,6 +217,7 @@ export function ProductsAdmin({
       const product = await saveProductWithPhotos(nextProduct, isEditing, pendingPhotos, api,
         (saved) => {
           persisted = true
+          initialSalePrice.current = saved.salePrice ?? null
           setEditingId(saved.id)
           setForm(productToForm(saved))
         },

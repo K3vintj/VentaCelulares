@@ -7,6 +7,7 @@ import { ensure } from "./http.js";
 import { storage } from "./storage.js";
 import { env } from "./env.js";
 import { referenceIsAvailable } from "./catalog/library.js";
+import { discountSchema } from "./validation.js";
 import { or } from "@prisma/orm-postgres/orm-client";
 
 export const publicProducts = Router();
@@ -58,6 +59,24 @@ products.put("/:id", async (req, res) => {
   });
   ensure(product, 404, "Equipo no encontrado");
   res.json({ product: formatProduct(product) });
+});
+products.patch("/:id/discount", async (req, res) => {
+  const { salePrice, expectedPrice, expectedSalePrice } = discountSchema.parse(req.body);
+  const result = await db.transaction(async (tx) => {
+    const product = await findProduct(tx, req.params.id as string, true);
+    ensure(product && !product.isArchived, 404, "Artículo no encontrado");
+    ensure(product.price === expectedPrice && (product.salePrice === expectedSalePrice || product.salePrice === salePrice),
+      409, "El precio cambió. Revisa los importes antes de guardar");
+    ensure(salePrice === null || salePrice < product.price, 400, "El precio de oferta debe ser positivo y menor que el precio regular");
+    if (product.salePrice !== salePrice) {
+      await tx.orm.public.Product.where({ id: product.id }).update({ salePrice });
+      await audit(tx, res.locals.admin.id, "update_discount", "Product", product.id, {
+        sku: product.sku, price: product.price, previousSalePrice: product.salePrice, salePrice,
+      });
+    }
+    return { price: product.price, salePrice };
+  });
+  res.json(result);
 });
 products.patch("/:id/status", async (req, res) => {
   const input = z.object({ status: statusSchema, expectedStatus: statusSchema }).parse(req.body);

@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js"
 import { z } from "zod"
-import { configSchema, deliverySchema, orderSchema, productSchema, reservationSchema, statusSchema } from "../_shared/generated/validation.js"
+import { configSchema, deliverySchema, discountSchema, orderSchema, productSchema, reservationSchema, statusSchema } from "../_shared/generated/validation.js"
 import { AIRPODS_MODELS, getAirPodsModel, iphoneModels, resolveReference } from "../_shared/generated/library.js"
 import { createInstagramFeed } from "../_shared/generated/instagram.js"
 import { createTikTokProfile } from "../_shared/generated/tiktok.js"
@@ -118,8 +118,8 @@ async function handle(request: Request) {
   if (route === "GET /api/health") return json({ ok: true, service: "ventacelulares-api" })
   const db = privateClient()
   let actor: string | null = null
-  async function rpc(operation: string, args: Row = {}) {
-    const { data, error } = await db.rpc("vc_store_call", { operation, a: args, actor })
+  async function databaseCall(name: string, args: Row) {
+    const { data, error } = await db.rpc(name, args)
     if (error) {
       if (error.code === "23505" || error.code === "23503") throw new HttpError(409, "Los datos cambiaron. Actualiza e intenta nuevamente")
       if (error.code === "P0001" && /^(400|401|403|404|409|503)$/.test(error.details ?? "")) {
@@ -130,6 +130,7 @@ async function handle(request: Request) {
     }
     return data
   }
+  const rpc = (operation: string, args: Row = {}) => databaseCall("vc_store_call", { operation, a: args, actor })
   async function enforceLimit(name: string, limit: number) {
     const ip = request.headers.get("X-Store-Client-IP") ?? "unknown"
     const key = `${name}:${await hash(`${config.gateway}:${ip}`)}`
@@ -240,7 +241,7 @@ async function handle(request: Request) {
       return json(await rpc("admin.order.status", { id, status }))
     }
   }
-  const productMatch = path.match(/^\/api\/admin\/products\/([^/]+)(?:\/(status|photos)(?:\/([^/]+))?)?$/)
+  const productMatch = path.match(/^\/api\/admin\/products\/([^/]+)(?:\/(status|discount|photos)(?:\/([^/]+))?)?$/)
   if (productMatch) {
     const id = identifier.parse(decodeURIComponent(productMatch[1]))
     const section = productMatch[2]
@@ -254,6 +255,13 @@ async function handle(request: Request) {
       return json({ product: formatProduct(result.product) })
     }
     if (!section && method === "DELETE") return json(await rpc("admin.product.archive", { id }))
+    if (section === "discount" && !photoId && method === "PATCH") {
+      const input = discountSchema.parse(await body(request))
+      return json(await databaseCall("vc_store_update_discount", {
+        p_id: id, p_sale_price: input.salePrice, p_expected_price: input.expectedPrice,
+        p_expected_sale_price: input.expectedSalePrice, p_actor: actor,
+      }))
+    }
     if (section === "status" && !photoId && method === "PATCH") {
       const input = z.object({ status: statusSchema, expectedStatus: statusSchema }).parse(await body(request))
       const result = await rpc("admin.product.release", { id, ...input })

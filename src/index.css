@@ -3287,6 +3287,64 @@ td strong { color: var(--table-row-strong); font-weight: var(--font-weight-mediu
 .audit-details summary { color: var(--gold); cursor: pointer; }
 .audit-details pre { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 12px; font-size: 12px; }
 .audit-pagination { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px; flex-wrap: wrap; }
+
+.discount-toolbar {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(180px, 1.3fr) minmax(170px, .55fr);
+  gap: 16px;
+  align-items: end;
+  padding: 20px;
+}
+.discount-toolbar h2 { margin-bottom: 4px; font: 500 17px Manrope; }
+.discount-toolbar p, .discount-amount span, .discount-amount small {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.discount-list { list-style: none; margin: 0; padding: 0; }
+.discount-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(86px, .65fr) minmax(108px, .75fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+}
+.discount-product { min-width: 0; overflow-wrap: anywhere; }
+.discount-product .status { margin-top: 4px; }
+.discount-amount { display: grid; gap: 4px; }
+.discount-amount strong { color: var(--paper); font-size: 16px; }
+.discount-amount .discount-offer, .discount-savings { color: var(--gold-soft); }
+.discount-empty, .discount-feedback { padding: 16px 20px; color: var(--text-secondary); }
+.discount-feedback {
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--gold-soft);
+}
+.discount-pagination { padding-inline: 0; }
+.discount-dialog {
+  width: min(520px, calc(100% - 24px));
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  color: var(--paper);
+}
+.discount-dialog::backdrop { background: #000b; backdrop-filter: blur(7px); }
+.discount-savings { margin: 10px 0; font-size: 13px; }
+.discount-dialog .discount-dialog-actions { margin-top: 18px; flex-wrap: wrap; }
+@media (max-width: 1000px) {
+  .discount-toolbar { grid-template-columns: 1fr minmax(156px, auto); }
+  .discount-toolbar > div { grid-column: 1 / -1; }
+  .discount-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .discount-product { grid-column: 1 / -1; }
+  .discount-row > button { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 470px) {
+  .discount-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .discount-toolbar, .discount-row { padding: 16px; }
+  .discount-dialog form { padding: 16px; }
+}
 @media (max-width: 680px) {
   .audit-filter-grid { grid-template-columns: 1fr; }
   .admin-inline-form .form-grid,.settings-card>.form-grid { grid-template-columns: 1fr; }

@@ -8,6 +8,7 @@ import { useState } from "react"
 const adminNav: { id: AdminView; label: string; icon: string }[] = [
   { id: "dashboard", label: "Resumen", icon: "grid" },
   { id: "products", label: "Productos", icon: "box" },
+  { id: "discounts", label: "Descuentos", icon: "tag" },
   { id: "inventory", label: "Inventario", icon: "chart" },
   { id: "orders", label: "Pedidos", icon: "orders" },
   { id: "notices", label: "Avisos", icon: "info" },

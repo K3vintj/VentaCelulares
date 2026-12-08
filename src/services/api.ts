@@ -92,6 +92,11 @@ export const api = {
     ),
   archiveProduct: (id: string) =>
     request(`/admin/products/${encodeURIComponent(id)}`, json("DELETE")),
+  productDiscount: (product: Product, salePrice: number | null) =>
+    request<{ price: number; salePrice: number | null }>(
+      `/admin/products/${encodeURIComponent(product.id)}/discount`,
+      json("PATCH", { salePrice, expectedPrice: product.price, expectedSalePrice: product.salePrice ?? null }),
+    ),
   productStatus: (id: string, status: Status, expectedStatus: Status) =>
     request<{ product: Product }>(
       `/admin/products/${encodeURIComponent(id)}/status`,

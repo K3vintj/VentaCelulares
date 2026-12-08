@@ -4,12 +4,18 @@ import { normalize, resolveReference } from "./catalog/references.js";
 const referenceIsAvailable = (id: string) => Boolean(resolveReference(id));
 export const statusSchema = z.enum(["Disponible", "Reservado", "Vendido"]);
 const text = z.string().trim().max(2000);
+const pesoAmount = z.number().int().min(1).max(10_000_000);
+export const discountSchema = z.object({
+  salePrice: pesoAmount.nullable(),
+  expectedPrice: pesoAmount,
+  expectedSalePrice: pesoAmount.nullable(),
+});
 export const productSchema = z.object({
   sku: z.string().trim().min(3).max(40).regex(/^[A-Z0-9-]+$/),
   name: text.min(2), storage: text.min(1), color: text.min(1),
   battery: z.string(),
-  price: z.number().int().min(1).max(10_000_000),
-  salePrice: z.number().int().min(1).max(10_000_000).nullish(),
+  price: pesoAmount,
+  salePrice: pesoAmount.nullish(),
   condition: z.enum(["nuevo", "seminuevo", "usado"]), conditionNote: text.nullish(),
   warrantyDays: z.number().int().min(1).max(3650),
   physicalCondition: text.min(1), screenCondition: text.min(1), cameraStatus: text.min(1),

@@ -48,19 +48,22 @@ export function DiscountsAdmin({ products, loading, onRefresh, onSaved }: {
             <h2>Precios por artículo</h2>
             <p>{discountedCount} de {products.length} con descuento</p>
           </div>
-          <label className="search-box">
-            <Icon name="search" />
-            <span className="sr-only">Buscar artículo</span>
-            <input type="search" value={query} placeholder="Buscar modelo o código…"
-              onChange={(event) => { setQuery(event.target.value); setPage(1) }} />
-          </label>
-          <Field label="Mostrar">
-            <select value={filter} onChange={(event) => { setFilter(event.target.value); setPage(1) }}>
-              <option value="all">Todos los artículos</option>
-              <option value="with">Con descuento</option>
-              <option value="without">Sin descuento</option>
-            </select>
-          </Field>
+          <div className="discount-controls">
+            <label className="search-box">
+              <Icon name="search" />
+              <span className="sr-only">Buscar artículo</span>
+              <input type="search" value={query} placeholder="Buscar modelo o código…"
+                onChange={(event) => { setQuery(event.target.value); setPage(1) }} />
+            </label>
+            <label className="field discount-filter">
+              <span className="sr-only">Mostrar</span>
+              <select value={filter} onChange={(event) => { setFilter(event.target.value); setPage(1) }}>
+                <option value="all">Todos los artículos</option>
+                <option value="with">Con descuento</option>
+                <option value="without">Sin descuento</option>
+              </select>
+            </label>
+          </div>
         </div>
         {loading && !products.length ? (
           <p className="discount-empty" role="status">Cargando artículos…</p>

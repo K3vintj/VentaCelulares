@@ -3290,11 +3290,20 @@ td strong { color: var(--table-row-strong); font-weight: var(--font-weight-mediu
 
 .discount-toolbar {
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) minmax(180px, 1.3fr) minmax(170px, .55fr);
-  gap: 16px;
-  align-items: end;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 1.9fr);
+  gap: 20px;
+  align-items: center;
   padding: 20px;
 }
+.discount-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, .46fr);
+  align-items: center;
+  gap: 12px;
+}
+.discount-controls .discount-filter { margin: 0; }
+.discount-controls .search-box,
+.discount-controls .discount-filter select { min-height: var(--btn-min-height); }
 .discount-toolbar h2 { margin-bottom: 4px; font: 500 17px Manrope; }
 .discount-toolbar p, .discount-amount span, .discount-amount small {
   color: var(--text-secondary);
@@ -3303,7 +3312,7 @@ td strong { color: var(--table-row-strong); font-weight: var(--font-weight-mediu
 .discount-list { list-style: none; margin: 0; padding: 0; }
 .discount-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(86px, .65fr) minmax(108px, .75fr) auto;
+  grid-template-columns: minmax(0, 1.55fr) minmax(86px, .65fr) minmax(108px, .75fr) 10rem;
   align-items: center;
   gap: 16px;
   padding: 16px 20px;
@@ -3311,10 +3320,17 @@ td strong { color: var(--table-row-strong); font-weight: var(--font-weight-mediu
 }
 .discount-product { min-width: 0; overflow-wrap: anywhere; }
 .discount-product .status { margin-top: 4px; }
-.discount-amount { display: grid; gap: 4px; }
+.discount-amount { display: grid; gap: 4px; text-align: center; }
 .discount-amount strong { color: var(--paper); font-size: 16px; }
 .discount-amount .discount-offer, .discount-savings { color: var(--gold-soft); }
 .discount-empty, .discount-feedback { padding: 16px 20px; color: var(--text-secondary); }
+.discount-empty {
+  display: grid;
+  place-items: center;
+  min-height: 116px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
 .discount-feedback {
   margin-bottom: 16px;
   border: 1px solid var(--line);
@@ -3334,14 +3350,13 @@ td strong { color: var(--table-row-strong); font-weight: var(--font-weight-mediu
 .discount-savings { margin: 10px 0; font-size: 13px; }
 .discount-dialog .discount-dialog-actions { margin-top: 18px; flex-wrap: wrap; }
 @media (max-width: 1000px) {
-  .discount-toolbar { grid-template-columns: 1fr minmax(156px, auto); }
-  .discount-toolbar > div { grid-column: 1 / -1; }
+  .discount-toolbar { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .discount-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .discount-product { grid-column: 1 / -1; }
-  .discount-row > button { grid-column: 1 / -1; justify-self: start; }
+  .discount-row > button { grid-column: 1 / -1; justify-self: center; }
 }
 @media (max-width: 470px) {
-  .discount-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .discount-controls { grid-template-columns: minmax(0, 1fr); }
   .discount-toolbar, .discount-row { padding: 16px; }
   .discount-dialog form { padding: 16px; }
 }

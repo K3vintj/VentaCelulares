@@ -35,14 +35,13 @@ export const productSchema = z.object({
   if (airPods) {
     if (!airPods.cases.some((chargingCase) => chargingCase === value.storage)) ctx.addIssue({ code: "custom", path: ["storage"], message: "Selecciona un estuche de carga compatible con el modelo" });
     if (value.color !== "Blanco") ctx.addIssue({ code: "custom", path: ["color"], message: "Selecciona el color Blanco" });
-    if (value.referenceVariantId) ctx.addIssue({ code: "custom", path: ["referenceVariantId"], message: "Agrega fotografías reales de los AirPods" });
   }
   if (value.referenceVariantId) {
     const reference = resolveReference(value.referenceVariantId);
     if (!reference || !referenceIsAvailable(value.referenceVariantId)) ctx.addIssue({ code: "custom", path: ["referenceVariantId"], message: "Selecciona una imagen de biblioteca disponible" });
     else {
       if (normalize(reference.model.name) !== normalize(value.name) || normalize(reference.color.name) !== normalize(value.color)) ctx.addIssue({ code: "custom", path: ["referenceVariantId"], message: "La imagen debe coincidir con el modelo y su color" });
-      if (!reference.model.storage.includes(value.storage)) ctx.addIssue({ code: "custom", path: ["storage"], message: "Esta capacidad no corresponde al modelo seleccionado" });
+      if (!reference.model.storage.includes(value.storage)) ctx.addIssue({ code: "custom", path: ["storage"], message: airPods ? "La imagen debe corresponder al estuche seleccionado" : "Esta capacidad no corresponde al modelo seleccionado" });
     }
   }
   if (value.isPublished && !(value.verifiedNotRefurbished && value.verifiedNoReplacedParts && value.techInfoVerified)) {

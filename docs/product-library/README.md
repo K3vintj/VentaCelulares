@@ -4,6 +4,8 @@
 
 Las imágenes proceden de [Comparar iPhone de Apple](https://www.apple.com/iphone/compare/). Modelos, acabados y capacidades se contrastaron con [Identificar el modelo de iPhone](https://support.apple.com/es-es/108044). Solo se incluyen modelos y colores documentados: no hay un iPhone 18 estándar inventado ni combinaciones de colores entre familias. Cada variante tiene su propio archivo.
 
+La biblioteca incluye también AirPods 3 y AirPods Pro 2. El registro `backend/src/catalog/airpods-library.json` enlaza las tres imágenes originales de [Soporte de Apple](https://support.apple.com/en-us/109525) con los cuatro estuches compatibles. Los AirPods 3 comparten la vista frontal que Apple usa para sus dos estuches. Sus imágenes conservan la transparencia original y se guardan como WebP sin pérdida.
+
 Se usan las fotografías originales, sin generar, reconstruir ni recolorear cámaras, chasis o pantallas. Un recorrido desde los bordes elimina únicamente el fondo casi blanco conectado al exterior, añadiendo transparencia. WebP sin pérdida conserva exactamente los píxeles opacos; la preparación aborta si cambia alguno. La página aplica fondo negro y `object-fit: contain`, sin recortes ni filtros. Son imágenes de referencia del modelo/color, identificadas así en la ficha; no documentan el estado de la unidad usada.
 
 La disponibilidad pública de una fotografía no otorga por sí misma permiso comercial. Antes de uso comercial, el propietario debe confirmar derechos de utilización o sustituir estos archivos por fotografías autorizadas manteniendo sus identificadores.
@@ -22,7 +24,7 @@ Solo se guarda `Product.referenceVariantId`, por ejemplo `iphone-15-pro/titanio-
 
 ## Validación y actualización
 
-`npm run check:library` verifica los 126 archivos, metadatos, SHA-256, transparencia y procedencia. También se ejecuta en `build:all`, CI y Docker. `npm run prepare:library` vuelve a descargar las URLs registradas y procesa las fotos de manera determinista. Revisar visualmente toda actualización; cambiar `-v1` por una nueva versión si se sustituye un archivo para invalidar cachés. No sobrescribir una foto con otra familia o color.
+`npm run check:library` verifica archivos, metadatos, SHA-256, transparencia y procedencia. También se ejecuta en `build:all`, CI y Docker. `npm run prepare:library` vuelve a descargar las URLs registradas y procesa las fotos de manera determinista. Revisar visualmente toda actualización; cambiar `-v1` por una nueva versión si se sustituye un archivo para invalidar cachés. No sobrescribir una foto con otra familia o color.
 
 `npm --prefix backend run library:assign` muestra coincidencias exactas de los productos existentes. Con `-- --apply` asigna solo referencias vacías y deja registro en la bitácora; conserva las fotos reales. Crear respaldo antes. No adivina coincidencias ambiguas.
 

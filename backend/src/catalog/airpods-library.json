@@ -1,0 +1,73 @@
+{
+  "verifiedOn": "2026-12-08",
+  "identificationSource": "https://support.apple.com/en-us/109525",
+  "models": [
+    {
+      "id": "airpods-3",
+      "name": "AirPods 3",
+      "variants": [
+        {
+          "id": "lightning",
+          "chargingCase": "Lightning",
+          "photo": "airpods-3"
+        },
+        {
+          "id": "magsafe-lightning",
+          "chargingCase": "MagSafe (Lightning)",
+          "photo": "airpods-3"
+        }
+      ]
+    },
+    {
+      "id": "airpods-pro-2",
+      "name": "AirPods Pro 2",
+      "variants": [
+        {
+          "id": "magsafe-lightning",
+          "chargingCase": "MagSafe (Lightning)",
+          "photo": "airpods-pro-2-lightning"
+        },
+        {
+          "id": "magsafe-usb-c",
+          "chargingCase": "MagSafe (USB-C)",
+          "photo": "airpods-pro-2-usb-c"
+        }
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "id": "airpods-3",
+      "imageUrl": "/product-library/airpods-3-v1.webp",
+      "sourcePage": "https://support.apple.com/en-us/111863",
+      "sourceUrl": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111863_airpods-3rdgen-2.png",
+      "sourceSha256": "a24699444da81dea4b197994b3b8eb9ff66c5809ae558615004ed4b29d9ab21c",
+      "assetSha256": "2a4b32e064c15644f71a5136dc0b9a324f7834b707ec34d118cafea8e2d4c8ae",
+      "width": 338,
+      "height": 480,
+      "bytes": 34324
+    },
+    {
+      "id": "airpods-pro-2-lightning",
+      "imageUrl": "/product-library/airpods-pro-2-lightning-v1.webp",
+      "sourcePage": "https://support.apple.com/en-us/111851",
+      "sourceUrl": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111851_sp880-airpods-Pro-2nd-gen.png",
+      "sourceSha256": "be4fea77b4eb2d227fad6da2e321f22bc5344567cf01606327bd37c4a7f12fcf",
+      "assetSha256": "d4765753eb882998f07899b8ed5254de8e42a3b2270c6a9feb0f7ca6f8ec815d",
+      "width": 960,
+      "height": 960,
+      "bytes": 134062
+    },
+    {
+      "id": "airpods-pro-2-usb-c",
+      "imageUrl": "/product-library/airpods-pro-2-usb-c-v1.webp",
+      "sourcePage": "https://support.apple.com/en-us/111834",
+      "sourceUrl": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/airpods-pro-2.png",
+      "sourceSha256": "826a464510733c84516c4020df520be72020e046d2e58fa408e89c18627f38aa",
+      "assetSha256": "b38298a5bd7f383b4badb407b3ee687ac9ebb4e15c8c105465babd60f88541ae",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 105704
+    }
+  ]
+}

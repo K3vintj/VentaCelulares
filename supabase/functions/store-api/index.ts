@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js"
 import { z } from "zod"
 import { configSchema, deliverySchema, orderSchema, productSchema, reservationSchema, statusSchema } from "../_shared/generated/validation.js"
-import { iphoneModels, resolveReference } from "../_shared/generated/library.js"
+import { AIRPODS_MODELS, getAirPodsModel, iphoneModels, resolveReference } from "../_shared/generated/library.js"
 import { createInstagramFeed } from "../_shared/generated/instagram.js"
 import { createTikTokProfile } from "../_shared/generated/tiktok.js"
 
@@ -88,6 +88,7 @@ function formatProduct(product: Row) {
     ...uploaded.map((photo: Row) => ({ ...photo, kind: "unit" })),
   ]
   return { ...product, id: product.sku, dbId: product.id, photos,
+    deviceType: typeof product.name === "string" && getAirPodsModel(product.name) ? "airpods" : "iphone",
     biometric: product.biometric === "FACE_ID" ? "Face ID" : product.biometric === "TOUCH_ID" ? "Touch ID" : "No aplica",
     image: photos[0]?.url ?? "/favicon.svg", imageKind: photos[0]?.kind ?? "unit" }
 }
@@ -176,7 +177,7 @@ async function handle(request: Request) {
   switch (route) {
     case "GET /api/health/ready": return json(await rpc("public.ready"))
     case "GET /api/config": return json(await rpc("public.config"))
-    case "GET /api/product-library": return json({ models: iphoneModels.map((model: Row) => ({ ...model, available: true })) })
+    case "GET /api/product-library": return json({ airPods: AIRPODS_MODELS, models: iphoneModels.map((model: Row) => ({ ...model, available: true })) })
     case "GET /api/instagram/feed": {
       const feed = await instagram()
       requireValue(feed, 503, "Visita nuestro perfil de Instagram")
@@ -211,7 +212,7 @@ async function handle(request: Request) {
     }
     case "POST /api/admin/products": {
       const product = productSchema.parse(await body(request))
-      requireValue(!product.isPublished || product.referenceVariantId, 400, "Selecciona una imagen de biblioteca antes de publicar")
+      requireValue(!product.isPublished || product.referenceVariantId, 400, "Selecciona una imagen de biblioteca o guarda el borrador para agregar fotografías")
       const result = await rpc("admin.product.create", { product })
       return json({ product: formatProduct(result.product) }, 201)
     }

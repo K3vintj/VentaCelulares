@@ -49,7 +49,8 @@ products.put("/:id", async (req, res) => {
     ensure(p && !p.isArchived, 404, "Equipo no encontrado");
     ensure(input.sku === p.sku, 400, "El código de una unidad existente no se puede cambiar");
     const referenceVariantId = input.referenceVariantId === undefined ? p.referenceVariantId : input.referenceVariantId;
-    if (referenceVariantId) productSchema.parse({ ...input, referenceVariantId });
+    const salePrice = input.salePrice === undefined ? p.salePrice : input.salePrice;
+    productSchema.parse({ ...input, referenceVariantId, salePrice });
     if (input.isPublished) ensure((referenceVariantId && referenceIsAvailable(referenceVariantId)) || await tx.orm.public.ProductPhoto.where({ productId: p.id }).first(), 400, "Selecciona una imagen de biblioteca o agrega al menos una foto antes de publicar");
     await tx.orm.public.Product.where({ id: p.id }).update({ ...input, conditionNote: input.conditionNote || null });
     await audit(tx, res.locals.admin.id, "update", "Product", p.id);

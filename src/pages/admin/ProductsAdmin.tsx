@@ -11,6 +11,7 @@ import { mxn } from "@/utils/format"
 import { buildEmptyProductForm, parseBatteryValue, productToForm } from "@/utils/product-form"
 import { saveProductWithPhotos } from "@/utils/save-product-with-photos"
 import { CONDITION_LABELS, createProductDefaults, DEVICE_CONDITIONS, normalizeCondition } from "@/utils/products"
+import { ProductPrice } from "@/components/store/ProductPrice"
 import type { ChangeEvent, FormEvent } from "react"
 import { useState } from "react"
 
@@ -36,6 +37,9 @@ export function ProductsAdmin({
   const [toast, setToast] = useState("")
   const [toastTone, setToastTone] = useState<"ok" | "error">("ok")
   const isEditing = Boolean(editingId)
+  const isAirPods = form.deviceType === "airpods"
+  const editedProduct = products.find((p) => p.id === editingId)
+  const hasUnitPhoto = editedProduct?.photos?.some((photo) => photo.kind === "unit")
   const showToast = (message: string, tone: "ok" | "error" = "ok") => {
     setToastTone(tone)
     setToast(message)
@@ -101,24 +105,27 @@ export function ProductsAdmin({
     if (!form.storage.trim())
       nextErrors.storage = "Selecciona el almacenamiento"
     if (!form.color.trim()) nextErrors.color = "El color es obligatorio"
-    if (!form.referenceVariantId) nextErrors.referenceVariantId = "Selecciona un modelo y color de la biblioteca"
+    if (!isAirPods && !form.referenceVariantId) nextErrors.referenceVariantId = "Selecciona un modelo y color de la biblioteca"
     if (!/^[A-Z0-9-]{3,40}$/.test(form.id))
       nextErrors.id = "Usa de 3 a 40 letras mayúsculas, números o guiones"
-    if (!form.screenCondition.trim())
+    if (!isAirPods && !form.screenCondition.trim())
       nextErrors.screenCondition = "Indica el estado de la pantalla"
     if (!form.cameraStatus.trim())
-      nextErrors.cameraStatus = "Indica el funcionamiento de las cámaras"
-    if (!form.battery.trim()) nextErrors.battery = "Indica la salud de batería"
+      nextErrors.cameraStatus = isAirPods ? "Indica el funcionamiento del audio y micrófonos" : "Indica el funcionamiento de las cámaras"
+    if (!isAirPods && !form.battery.trim()) nextErrors.battery = "Indica la salud de batería"
     if (!form.condition) nextErrors.condition = "Selecciona la condición"
     if (!form.physicalCondition.trim())
       nextErrors.physicalCondition = "Indica el estado físico"
-    if (!form.unlockStatus.trim())
+    if (!isAirPods && !form.unlockStatus.trim())
       nextErrors.unlockStatus = "Indica el estado de liberación"
-    if (!form.price.trim()) nextErrors.price = "El precio es obligatorio"
-    else {
-      const price = Number(form.price)
-      if (!Number.isInteger(price) || price < 1)
-        nextErrors.price = "Indica un precio entero mayor que cero"
+    const price = Number(form.price)
+    if (!Number.isInteger(price) || price < 1 || price > 10_000_000) {
+      nextErrors.price = "Indica un precio entero entre 1 y 10,000,000 pesos"
+    }
+    if (form.salePrice.trim()) {
+      const offer = Number(form.salePrice)
+      if (!Number.isInteger(offer) || offer < 1 || offer >= price)
+        nextErrors.salePrice = "Indica un precio entero positivo menor que el precio regular"
     }
     const warranty = Number(form.warrantyDays)
     if (
@@ -151,6 +158,9 @@ export function ProductsAdmin({
       )
         nextErrors.form =
           "No se puede publicar hasta completar las verificaciones comerciales obligatorias"
+      if (isAirPods && !pendingPhotos.length && !hasUnitPhoto) {
+        nextErrors.form = "Agrega al menos una foto real de los AirPods antes de publicar"
+      }
     }
     setErrors(nextErrors)
     return Object.keys(nextErrors).length === 0
@@ -171,6 +181,7 @@ export function ProductsAdmin({
       referenceVariantId: form.referenceVariantId,
       battery: batteryLabel || "N/D",
       price: Number(form.price),
+      salePrice: form.salePrice.trim() ? Number(form.salePrice) : null,
       status: form.status,
       condition: normalizeCondition(form.condition),
       conditionNote: form.conditionNote.trim() || undefined,
@@ -209,7 +220,7 @@ export function ProductsAdmin({
           const index = current.indexOf(file)
           return current.filter((_, i) => i !== index)
         }),
-        Boolean(products.find((p) => p.id === editingId)?.isPublished),
+        Boolean(editedProduct?.isPublished && (!isAirPods || hasUnitPhoto)),
       )
       await refresh()
       if (!isEditing && !publish) {
@@ -300,7 +311,7 @@ export function ProductsAdmin({
               <tr>
                 {[
                   "Producto",
-                  "Capacidad",
+                  "Capacidad / estuche",
                   "Condición",
                   "Garantía",
                   "Precio",
@@ -340,7 +351,7 @@ export function ProductsAdmin({
                     </td>
                     <td>{p.warrantyDays} días</td>
                     <td>
-                      <strong>{mxn(p.price)}</strong>
+                      <ProductPrice product={p} />
                     </td>
                     <td>
                       <StatusBadge status={p.status} />
@@ -409,10 +420,6 @@ export function ProductsAdmin({
             </header>
             <form onSubmit={handleSubmit}>
               <fieldset className="product-form-fields" disabled={saving || photoBusy}>
-              <p className="form-sim-note">
-                Selecciona modelo y color para usar una imagen preestablecida,
-                y agrega fotos reales como complemento al final del formulario. Completa las verificaciones de la unidad antes de publicar.
-              </p>
               {errors.form && (
                 <div className="form-banner-error" role="alert">
                   <Icon name="info" size={16} />
@@ -492,10 +499,10 @@ export function ProductsAdmin({
                 <h3>Información comercial</h3>
                 <div className="form-grid">
                   <Field
-                    label="Precio (MXN)"
+                    label="Precio regular (MXN)"
                     name="price"
                     type="number"
-                    min={0}
+                    min={1}
                     step="1"
                     placeholder="0"
                     required
@@ -503,6 +510,23 @@ export function ProductsAdmin({
                     onChange={handleFieldChange}
                     error={errors.price}
                   />
+                  <Field
+                    label="Precio de oferta (MXN, opcional)"
+                    name="salePrice"
+                    type="number"
+                    min={1}
+                    step="1"
+                    placeholder="Sin oferta"
+                    value={form.salePrice}
+                    onChange={handleFieldChange}
+                    error={errors.salePrice}
+                  />
+                  <p className="form-section-copy">
+                    {form.salePrice.trim() && Number(form.salePrice) > 0 && Number(form.salePrice) < Number(form.price)
+                      ? `El cliente verá un ahorro de ${mxn(Number(form.price) - Number(form.salePrice))}. `
+                      : ""}
+                    Deja vacío el precio de oferta para mostrar solo el precio regular.
+                  </p>
                   <p>
                     Disponibilidad: {form.status}. Administra reservas desde
                     Inventario y ventas desde Pedidos.
@@ -513,48 +537,52 @@ export function ProductsAdmin({
                 <h3>Revisión técnica</h3>
                 <div className="form-grid">
                   <Field
-                    label="Salud de batería (%)"
+                    label={isAirPods ? "Salud de batería (%, opcional)" : "Salud de batería (%)"}
                     name="battery"
                     type="number"
                     min={0}
                     max={100}
                     step={1}
-                    required
+                    required={!isAirPods}
                     value={form.battery}
                     onChange={handleFieldChange}
                     error={errors.battery}
                   />
-                  <Field label="Identificación biométrica">
-                    <select name="biometric" value={form.biometric} onChange={handleFieldChange}>
-                      <option>Face ID</option>
-                      <option>Touch ID</option>
-                      <option>No aplica</option>
-                    </select>
-                  </Field>
+                  {!isAirPods && (
+                    <>
+                      <Field label="Identificación biométrica">
+                        <select name="biometric" value={form.biometric} onChange={handleFieldChange}>
+                          <option>Face ID</option>
+                          <option>Touch ID</option>
+                          <option>No aplica</option>
+                        </select>
+                      </Field>
+                      <Field
+                        label="Estado de pantalla"
+                        error={errors.screenCondition}
+                        name="screenCondition"
+                        placeholder="Ej. Original · Sin detalles"
+                        value={form.screenCondition}
+                        onChange={handleFieldChange}
+                      />
+                    </>
+                  )}
                   <Field
-                    label="Estado de pantalla"
-                    error={errors.screenCondition}
-                    name="screenCondition"
-                    placeholder="Ej. Original · Sin detalles"
-                    value={form.screenCondition}
-                    onChange={handleFieldChange}
-                  />
-                  <Field
-                    label="Funcionamiento de cámaras"
+                    label={isAirPods ? "Audio y micrófonos" : "Funcionamiento de cámaras"}
                     error={errors.cameraStatus}
                     name="cameraStatus"
                     placeholder="Ej. Funcionamiento correcto"
                     value={form.cameraStatus}
                     onChange={handleFieldChange}
                   />
-                  <Field
+                  {!isAirPods && <Field
                     label="Estado de liberación"
                     name="unlockStatus"
                     required
                     value={form.unlockStatus}
                     onChange={handleFieldChange}
                     error={errors.unlockStatus}
-                  />
+                  />}
                   <Field
                     label="Accesorios incluidos"
                     name="accessories"
@@ -668,9 +696,9 @@ export function ProductsAdmin({
                 </Field>
               </section>
               <section className="form-section">
-                <h3>Fotos reales del equipo (opcional)</h3>
+                <h3>{isAirPods ? "Fotos reales de los AirPods" : "Fotos reales del equipo (opcional)"}</h3>
                 <PhotoManager
-                  product={products.find((p) => p.id === editingId)}
+                  product={editedProduct}
                   onChanged={refresh}
                   files={pendingPhotos}
                   onFilesChange={setPendingPhotos}

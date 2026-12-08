@@ -71,6 +71,7 @@ model Product {
   referenceVariantId      String?
   battery                 String
   price                   Int
+  salePrice               Int?
   status                  ProductStatus   @default(Disponible)
   condition               DeviceCondition @default(seminuevo)
   conditionNote           String?

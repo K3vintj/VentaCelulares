@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { db } from "./prisma/db.js";
-import { resolveReference } from "./catalog/references.js";
+import { getAirPodsModel, resolveReference } from "./catalog/references.js";
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export { statusSchema, productSchema, orderSchema, deliverySchema } from "./validation.js";
@@ -28,5 +28,5 @@ export function formatProduct(p: ProductWithPhotos) {
     ...(reference ? [{ id: `reference:${reference.id}`, url: reference.url, storageKey: "", sortOrder: -1, kind: "reference" as const }] : []),
     ...p.photos.map((photo) => ({ ...photo, kind: "unit" as const })),
   ];
-  return { ...p, id: p.sku, dbId: p.id, biometric: p.biometric === "FACE_ID" ? "Face ID" : p.biometric === "TOUCH_ID" ? "Touch ID" : "No aplica", photos, image: photos[0]?.url || "/favicon.svg", imageKind: photos[0]?.kind || "unit" };
+  return { ...p, id: p.sku, dbId: p.id, deviceType: getAirPodsModel(p.name) ? "airpods" : "iphone", biometric: p.biometric === "FACE_ID" ? "Face ID" : p.biometric === "TOUCH_ID" ? "Touch ID" : "No aplica", photos, image: photos[0]?.url || "/favicon.svg", imageKind: photos[0]?.kind || "unit" };
 }

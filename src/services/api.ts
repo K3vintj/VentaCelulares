@@ -1,5 +1,5 @@
 import type { InstagramFeedResponse } from "@/types/instagram"
-import type { Admin, AuditQuery, AuditResponse, BusinessConfig, DashboardData, Delivery, LibraryModel, Order, OrderConfirmation, Product, ReservationInput, Sale, Status, } from "@/types/models"
+import type { Admin, AirPodsModel, AuditQuery, AuditResponse, BusinessConfig, DashboardData, Delivery, LibraryModel, Order, OrderConfirmation, Product, ReservationInput, Sale, Status, } from "@/types/models"
 
 const base = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "")
 export class ApiError extends Error {
@@ -68,7 +68,7 @@ const productBody = (p: Product) => ({
         : "NO_APLICA",
 })
 export const api = {
-  productLibrary: () => request<{ models: LibraryModel[] }>("/product-library"),
+  productLibrary: () => request<{ models: LibraryModel[]; airPods?: AirPodsModel[] }>("/product-library"),
   reserveProduct: (body: ReservationInput, key: string) => request<{ order: Order }>("/admin/reservations", {
     ...json("POST", body), headers: { "Idempotency-Key": key },
   }),

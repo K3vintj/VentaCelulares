@@ -34,7 +34,7 @@ reservations.post("/", async (req, res) => {
       ? await tx.orm.public.Order.where({ id: input.orderId }).update({ status: "confirmada" })
       : await tx.orm.public.Order.create({
         productId: p.id, requestKey, folio: createOrderFolio(), status: "confirmada",
-        productNameSnapshot: `${p.name} · ${p.storage}`, priceSnapshot: p.price,
+        productNameSnapshot: `${p.name} · ${p.storage}`, priceSnapshot: p.salePrice ?? p.price,
         customerName: input.customerName, customerPhone: input.customerPhone,
         deliveryMode: input.deliveryMode,
         shippingDestination: input.deliveryMode === "envio" ? input.shippingDestination! : null,

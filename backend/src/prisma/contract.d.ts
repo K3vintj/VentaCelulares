@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'a130737d00cdeab35c804c0a33751c77239b231bfea30fe789877f8e71722fd7'>;
+  StorageHashBase<'ba62a75bce67e41dbf8b0cb4933bcae938999ff1f0089c24c708ab966fa88ef7'>;
 export type ExecutionHash =
   ExecutionHashBase<'78fee4125b52c708c208811f328214c30654606cf6f1e0d5060280af7cc7c25c'>;
 export type ProfileHash =
@@ -471,6 +471,7 @@ export namespace Models {
     price: FieldOutputTypes['public']['Product']['price'];
     referenceVariantId: FieldOutputTypes['public']['Product']['referenceVariantId'];
     repairHistory: FieldOutputTypes['public']['Product']['repairHistory'];
+    salePrice: FieldOutputTypes['public']['Product']['salePrice'];
     screenCondition: FieldOutputTypes['public']['Product']['screenCondition'];
     sku: FieldOutputTypes['public']['Product']['sku'];
     status: FieldOutputTypes['public']['Product']['status'];
@@ -1153,6 +1154,12 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'Sin reparaciones conocidas'>;
                   };
+                  readonly many: false;
+                };
+                readonly salePrice: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly screenCondition: {
@@ -1974,6 +1981,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly salePrice: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly screenCondition: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2073,6 +2084,7 @@ type ContractBase = Omit<
                 readonly price: { readonly column: 'price' };
                 readonly referenceVariantId: { readonly column: 'referenceVariantId' };
                 readonly repairHistory: { readonly column: 'repairHistory' };
+                readonly salePrice: { readonly column: 'salePrice' };
                 readonly screenCondition: { readonly column: 'screenCondition' };
                 readonly sku: { readonly column: 'sku' };
                 readonly status: { readonly column: 'status' };

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getAirPodsModel } from "./catalog/airpods.js";
 import { normalize, resolveReference } from "./catalog/references.js";
 const referenceIsAvailable = (id: string) => Boolean(resolveReference(id));
 export const statusSchema = z.enum(["Disponible", "Reservado", "Vendido"]);
@@ -6,8 +7,9 @@ const text = z.string().trim().max(2000);
 export const productSchema = z.object({
   sku: z.string().trim().min(3).max(40).regex(/^[A-Z0-9-]+$/),
   name: text.min(2), storage: text.min(1), color: text.min(1),
-  battery: z.string().regex(/^(100|[0-9]{1,2})%$/),
+  battery: z.string(),
   price: z.number().int().min(1).max(10_000_000),
+  salePrice: z.number().int().min(1).max(10_000_000).nullish(),
   condition: z.enum(["nuevo", "seminuevo", "usado"]), conditionNote: text.nullish(),
   warrantyDays: z.number().int().min(1).max(3650),
   physicalCondition: text.min(1), screenCondition: text.min(1), cameraStatus: text.min(1),
@@ -17,6 +19,18 @@ export const productSchema = z.object({
   isPublished: z.boolean(),
   referenceVariantId: z.string().max(120).nullable().optional(),
 }).superRefine((value, ctx) => {
+  if (value.salePrice != null && value.salePrice >= value.price) {
+    ctx.addIssue({ code: "custom", path: ["salePrice"], message: "El precio de oferta debe ser menor que el precio regular" });
+  }
+  const airPods = getAirPodsModel(value.name);
+  if (!/^(100|[0-9]{1,2})%$/.test(value.battery) && !(airPods && value.battery === "N/D")) {
+    ctx.addIssue({ code: "custom", path: ["battery"], message: "Indica un porcentaje de batería entre 0 y 100" });
+  }
+  if (airPods) {
+    if (!airPods.cases.some((chargingCase) => chargingCase === value.storage)) ctx.addIssue({ code: "custom", path: ["storage"], message: "Selecciona un estuche de carga compatible con el modelo" });
+    if (value.color !== "Blanco") ctx.addIssue({ code: "custom", path: ["color"], message: "Selecciona el color Blanco" });
+    if (value.referenceVariantId) ctx.addIssue({ code: "custom", path: ["referenceVariantId"], message: "Agrega fotografías reales de los AirPods" });
+  }
   if (value.referenceVariantId) {
     const reference = resolveReference(value.referenceVariantId);
     if (!reference || !referenceIsAvailable(value.referenceVariantId)) ctx.addIssue({ code: "custom", path: ["referenceVariantId"], message: "Selecciona una imagen de biblioteca disponible" });

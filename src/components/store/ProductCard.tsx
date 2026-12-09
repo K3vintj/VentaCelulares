@@ -1,16 +1,13 @@
-import { Button, ConditionBadge, Icon, StatusBadge } from "@/components/ui"
+import { ConditionBadge, Icon, StatusBadge } from "@/components/ui"
+import { productPath } from "@/config/store-pages"
+import { storeHref } from "@/lib/store-navigation"
 import type { Product } from "@/types/models"
 import { normalizeCondition } from "@/utils/products"
 import { ProductImage } from "@/components/ProductImage"
 import { ProductPrice } from "@/components/store/ProductPrice"
 
-export function ProductCard({
-  product,
-  onOpen,
-}: {
-  product: Product
-  onOpen: () => void
-}) {
+export function ProductCard({ product }: { product: Product }) {
+  const href = storeHref(productPath(product.id))
   const condition = normalizeCondition(product.condition)
   const statusClass =
     product.status === "Disponible"
@@ -22,11 +19,10 @@ export function ProductCard({
           : ""
   return (
     <article className={`product-card ${statusClass}`.trim()}>
-      <button
+      <a
         className="product-image"
-        onClick={onOpen}
+        href={href}
         aria-label={`Ver detalles de ${product.name}`}
-        type="button"
       >
         <ProductImage src={product.image} kind={product.imageKind} />
         <StatusBadge status={product.status} />
@@ -34,7 +30,7 @@ export function ProductCard({
         <span className="view-circle" aria-hidden="true">
           <Icon name="arrow" />
         </span>
-      </button>
+      </a>
       <div className="product-info">
         <div>
           {product.conditionNote && (
@@ -48,14 +44,14 @@ export function ProductCard({
           <span>{product.color}</span>
           {(product.deviceType !== "airpods" || product.battery !== "N/D") && <span>Batería {product.battery}</span>}
         </div>
-        <Button
-          variant="secondary"
-          icon="chevron"
-          onClick={onOpen}
-          className="product-details-btn"
+        <a
+          href={href}
+          aria-label={`Ver detalles de ${product.name}`}
+          className="btn btn-secondary product-details-btn"
         >
           Ver detalles
-        </Button>
+          <Icon name="chevron" />
+        </a>
       </div>
     </article>
   )

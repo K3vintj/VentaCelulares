@@ -37,10 +37,8 @@ export default {
       return new Response("Acceso al entorno de pruebas denegado", { status: 403, headers })
     }
 
-    if (url.pathname.startsWith("/api/") && (
-      !env.STAGING_PROJECT_REF ||
-      env.STORE_API_URL !== `https://${env.STAGING_PROJECT_REF}.supabase.co/functions/v1/store-api`
-    )) {
+    if (!env.STAGING_PROJECT_REF ||
+      env.STORE_API_URL !== `https://${env.STAGING_PROJECT_REF}.supabase.co/functions/v1/store-api`) {
       return Response.json({ error: "La API de pruebas no está configurada" }, { status: 503, headers })
     }
 

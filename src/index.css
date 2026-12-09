@@ -1061,6 +1061,7 @@ h1 em,.section-heading h2 em { color: var(--gold-soft); font-style:normal; }
   opacity: 1;
 }
 .product-image {
+  display: block;
   width: 100%;
   aspect-ratio: 1 / .92;
   overflow: hidden;

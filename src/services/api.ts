@@ -74,6 +74,7 @@ export const api = {
   }),
   products: (admin = false) =>
     request<{ products: Product[] }>(admin ? "/admin/products" : "/products"),
+  product: (id: string) => request<{ product: Product }>(`/products/${encodeURIComponent(id)}`),
   login: (email: string, password: string) =>
     request<{ admin: Admin }>("/auth/login", json("POST", { email, password })),
   me: () => request<{ admin: Admin }>("/auth/me"),

@@ -79,6 +79,11 @@ if (env.SERVE_FRONTEND === "true") {
     else res.setHeader("Cache-Control", "no-cache");
   } }));
   app.get("/", (_req, res) => { res.setHeader("Cache-Control", "no-store"); res.sendFile(index); });
+  app.get("/catalogo/equipo/:id", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Robots-Tag", "noindex");
+    res.sendFile(`${directory}catalogo.html`);
+  });
   app.get(["/catalogo", "/contacto", "/condiciones", "/admin", "/privacidad", "/cookies"], (req, res) => {
     const page = req.path.replace(/\/$/, "").toLowerCase();
     res.setHeader("Cache-Control", "no-store");

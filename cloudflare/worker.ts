@@ -1,3 +1,5 @@
+import { serveSearchPage } from "./store-search.ts"
+
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> }
   STORE_API_URL: string
@@ -7,7 +9,22 @@ interface Env {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if (request.method === "GET" || request.method === "HEAD") {
+      const response = await serveSearchPage(url, env.ASSETS, (path) => {
+        const searchRequest = new Request(new URL(path, url), {
+          headers: { "CF-Connecting-IP": request.headers.get("CF-Connecting-IP") || "unknown" },
+        })
+        return fetchApi(searchRequest, env)
+      })
+      if (response) return request.method === "HEAD" ? new Response(null, response) : response
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request)
+    return fetchApi(request, env)
+  },
+}
+
+async function fetchApi(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url)
     const fail = (status: number, error: string) => Response.json({ error }, {
       status, headers: { "Cache-Control": "no-store" },
     })
@@ -58,5 +75,4 @@ export default {
       console.error("store gateway", error instanceof Error ? error.name : "unknown")
       return fail(502, "No se pudo conectar con la tienda")
     }
-  },
 }

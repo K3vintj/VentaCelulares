@@ -10,7 +10,6 @@ import { useMemo, useState } from "react"
 
 export function Catalog({
   products,
-  onSelect,
   onOpenNotices,
   onOpenContact,
   loading = false,
@@ -18,7 +17,6 @@ export function Catalog({
   onRetry,
 }: {
   products: Product[]
-  onSelect: (p: Product) => void
   onOpenNotices: () => void
   onOpenContact: () => void
   loading?: boolean
@@ -153,7 +151,6 @@ export function Catalog({
             <ProductCard
               key={product.id}
               product={product}
-              onOpen={() => onSelect(product)}
             />
           ))}
         </section>

@@ -20,6 +20,19 @@ export const storePaths = {
   admin: "/admin",
 } as const
 
+export const productPathPrefix = `${storePaths.catalog}/equipo/`
+export const productPath = (id: string) => `${productPathPrefix}${encodeURIComponent(id)}`
+export const productIdAtPath = (path: string) => {
+  if (!path.startsWith(productPathPrefix)) return null
+  const segment = path.slice(productPathPrefix.length).replace(/\/$/, "")
+  try {
+    const id = decodeURIComponent(segment)
+    return /^[a-z0-9-]{1,80}$/i.test(id) ? id : null
+  } catch {
+    return null
+  }
+}
+
 export const storePages = [
   { path: storePaths.welcome, title: `Venta de celulares en Coatzacoalcos | ${storeIdentity.name}`, description: "Encuentra celulares iPhone nuevos y seminuevos en Coatzacoalcos, Veracruz. Consulta disponibilidad y coordina tu entrega local o envío dentro de México." },
   { path: storePaths.catalog, title: `iPhone y AirPods en Coatzacoalcos | ${storeIdentity.name}`, description: "Consulta modelos, precios y condición de los iPhone y AirPods de Alexxziño Store. Pide información por WhatsApp y coordina tu entrega en Coatzacoalcos." },

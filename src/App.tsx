@@ -2,7 +2,7 @@ import { SkipLink } from "@/components/a11y/SkipLink"
 import { StoreFooter } from "@/components/store/StoreFooter"
 import { Button } from "@/components/ui"
 import { applyBusinessConfig } from "@/config/commercial"
-import { storePaths } from "@/config/store-pages"
+import { productPath, storePaths } from "@/config/store-pages"
 import { useViewFocus } from "@/hooks/use-view-focus"
 import { followStoreLink, readStoreRoute, storeHref } from "@/lib/store-navigation"
 import { AdminLogin } from "@/pages/admin/AdminLogin"
@@ -23,10 +23,10 @@ import { LegalPage } from "@/pages/public/LegalPage"
 import { legalDocumentAtPath } from "@/config/legal"
 import { Notices } from "@/pages/public/Notices"
 import { Success } from "@/pages/public/Success"
-import { api } from "@/services/api"
+import { api, ApiError } from "@/services/api"
 import type { Admin, BusinessConfig, Order, OrderConfirmation, Product } from "@/types/models"
 import type { AdminView } from "@/types/navigation"
-import { useCallback, useEffect, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
 const withA11yShell = (viewKey: string, node: ReactNode) => (
   <>
@@ -53,9 +53,13 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [configRevision, setConfigRevision] = useState(0)
+  const latestRefresh = useRef(0)
   const isAdminView = route.view === "admin-login" && admin !== null
   const view = isAdminView ? "admin" : route.view
-  const selected = products.find((product) => product.id === route.productId)
+  const productId = route.productId
+  const selected = productId
+    ? products.find((product) => product.id === productId || product.dbId === productId)
+    : undefined
   const confirmation = receipt && receipt.key === route.confirmationKey ? receipt.data : null
   const navigate = useCallback((path: string, options?: { replace?: boolean; confirmationKey?: string }) => {
     const destination = new URL(storeHref(path), window.location.href)
@@ -72,22 +76,34 @@ export default function App() {
     setConfigRevision((n) => n + 1)
   }, [])
   const refresh = useCallback(async () => {
+    const revision = ++latestRefresh.current
     setLoading(true)
     setError("")
     try {
       const result = await api.products(isAdminView)
+      let items = result.products
+      if (!isAdminView && productId && !items.some((item) => item.id === productId || item.dbId === productId)) {
+        try {
+          const { product } = await api.product(productId)
+          items = [...items, product]
+        } catch (error) {
+          if (!(error instanceof ApiError) || error.status !== 404) throw error
+        }
+      }
+      if (revision !== latestRefresh.current) return
       if (isAdminView) setAdminProducts(result.products)
-      else setProducts(result.products)
+      else setProducts(items)
     } catch (e) {
+      if (revision !== latestRefresh.current) return
       setError(
         e instanceof Error
           ? e.message
           : "No se pudo cargar el catálogo. Revisa la conexión e intenta de nuevo.",
       )
     } finally {
-      setLoading(false)
+      if (revision === latestRefresh.current) setLoading(false)
     }
-  }, [isAdminView])
+  }, [isAdminView, productId])
   useEffect(() => {
     void refresh()
   }, [refresh])
@@ -136,8 +152,6 @@ export default function App() {
     }
   }, [navigate])
   const goCatalog = () => navigate(storePaths.catalog)
-  const productPath = (id: string) => `${storePaths.catalog}?equipo=${encodeURIComponent(id)}`
-  const openProduct = (product: Product) => navigate(productPath(product.id))
   const openNotices = () => navigate(storePaths.notices)
   const openContact = () => navigate(storePaths.contact)
   const logout = async () => {
@@ -269,8 +283,7 @@ export default function App() {
         product={selected}
         products={products}
         onBack={goCatalog}
-        onBuy={() => navigate(`${productPath(selected.id)}&paso=solicitud`)}
-        onSelect={openProduct}
+        onBuy={() => navigate(`${storePaths.catalog}?equipo=${encodeURIComponent(selected.id)}&paso=solicitud`)}
         onOpenNotices={openNotices}
         onOpenContact={openContact}
       />,
@@ -322,7 +335,6 @@ export default function App() {
       loading={loading}
       loadError={error}
       onRetry={() => void refresh()}
-      onSelect={openProduct}
       onOpenNotices={openNotices}
       onOpenContact={openContact}
     />,

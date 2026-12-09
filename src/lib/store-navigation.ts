@@ -1,4 +1,4 @@
-import { storePaths } from "@/config/store-pages"
+import { productIdAtPath, storePaths } from "@/config/store-pages"
 import type { PublicView } from "@/types/navigation"
 import type { MouseEvent } from "react"
 
@@ -17,6 +17,8 @@ export function readStoreRoute(): StoreRoute {
   if (path === storePaths.admin || hash === "#admin") return { view: "admin-login" }
   if (path === storePaths.notices || (path === "/" && hash === "#condiciones")) return { view: "notices" }
   if (path === storePaths.contact || (path === "/" && hash === "#contacto")) return { view: "contact" }
+  const detailId = productIdAtPath(path)
+  if (detailId) return { view: "detail", productId: detailId }
   if (path === storePaths.catalog || (path === "/" && hash === "#catalogo")) {
     const parameters = new URLSearchParams(search)
     const productId = parameters.get("equipo")

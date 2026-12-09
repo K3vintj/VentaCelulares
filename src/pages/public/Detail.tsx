@@ -14,7 +14,6 @@ export function Detail({
   products,
   onBack,
   onBuy,
-  onSelect,
   onOpenNotices,
   onOpenContact,
 }: {
@@ -22,7 +21,6 @@ export function Detail({
   products: Product[]
   onBack: () => void
   onBuy: () => void
-  onSelect: (p: Product) => void
   onOpenNotices: () => void
   onOpenContact: () => void
 }) {
@@ -190,7 +188,7 @@ export function Detail({
             .filter((p) => p.isPublished && p.id !== product.id)
             .slice(0, 3)
             .map((p) => (
-              <ProductCard product={p} key={p.id} onOpen={() => onSelect(p)} />
+              <ProductCard product={p} key={p.id} />
             ))}
         </div>
       </section>

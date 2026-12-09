@@ -73,18 +73,19 @@ export function Catalog({
       <section className="catalog-hero" aria-labelledby="catalog-hero-title">
         <div className="catalog-hero-primary">
           <h1 id="catalog-hero-title">
-            Encuentra el equipo
+            iPhone y AirPods
             <br />
-            <em>perfecto para ti.</em>
+            <em>en Coatzacoalcos.</em>
           </h1>
         </div>
         <aside className="catalog-hero-support">
           <span className="catalog-hero-accent" aria-hidden="true" />
           <h2 className="catalog-hero-support-title">
-            Una selección pensada para ti.
+            Entrega local y envíos
           </h2>
           <p className="catalog-hero-support-text">
-            Compara iPhone y AirPods y consulta el precio, estado y disponibilidad de cada equipo.
+            Consulta el precio, la condición y la disponibilidad de cada equipo.
+            Coordina la entrega en Coatzacoalcos por WhatsApp.
           </p>
         </aside>
       </section>

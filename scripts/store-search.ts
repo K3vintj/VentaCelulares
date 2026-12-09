@@ -1,7 +1,6 @@
 import type { Plugin } from "vite"
-import { storeOrigin, storePages } from "../src/config/store-pages.ts"
+import { storeIdentity, storeOrigin, storePages } from "../src/config/store-pages.ts"
 
-const brand = "Alexxziño Store"
 const escapeMarkup = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
 type SearchPage = { title: string; description?: string; path?: string }
@@ -18,12 +17,35 @@ function renderSearchPage(shell: string, page: SearchPage, indexable: boolean) {
     metadata.push(`<meta name="description" content="${description}">`, `<meta property="og:description" content="${description}">`)
   }
   if (url) {
-    metadata.push(`<link rel="canonical" href="${url}">`, `<meta property="og:url" content="${url}">`)
+    metadata.push(`<link rel="canonical" href="${url}">`, `<meta property="og:url" content="${url}">`, `<meta property="og:site_name" content="${escapeMarkup(storeIdentity.name)}">`)
   } else {
     metadata.push('<meta name="robots" content="noindex, nofollow">')
   }
   if (page.path === "/" && indexable) {
-    const site = { "@context": "https://schema.org", "@type": "WebSite", name: brand, url: `${storeOrigin}/` }
+    const home = `${storeOrigin}/`
+    const businessId = `${home}#tienda`
+    const site = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": `${home}#sitio`,
+          url: home,
+          name: storeIdentity.name,
+          alternateName: storeIdentity.alternateNames,
+          publisher: { "@id": businessId },
+        },
+        {
+          "@type": "OnlineStore",
+          "@id": businessId,
+          url: home,
+          name: storeIdentity.name,
+          alternateName: storeIdentity.alternateNames[0],
+          areaServed: storeIdentity.areaServed,
+          sameAs: Object.values(storeIdentity.social),
+        },
+      ],
+    }
     metadata.push(`<script type="application/ld+json">${JSON.stringify(site)}</script>`)
   }
   return shell.replace("</head>", `  ${metadata.join("\n    ")}\n  </head>`)
@@ -48,7 +70,7 @@ export function storeSearchFiles(indexable: boolean): Plugin {
           if (page.path === "/") index.source = source
           else this.emitFile({ type: "asset", fileName: `${page.path.slice(1)}.html`, source })
         }
-        for (const [fileName, title] of [["admin.html", `Administración | ${brand}`], ["404.html", `Página no encontrada | ${brand}`]]) {
+        for (const [fileName, title] of [["admin.html", `Administración | ${storeIdentity.name}`], ["404.html", `Página no encontrada | ${storeIdentity.name}`]]) {
           this.emitFile({ type: "asset", fileName, source: renderSearchPage(shell, { title }, false) })
         }
         if (indexable) {

@@ -26,15 +26,15 @@ export function Welcome({
         <Logo onClick={onSkip} />
       </header>
       <div className="welcome-copy welcome-copy--enter">
-        <span className="eyebrow">Selección premium · México</span>
+        <span className="eyebrow">Coatzacoalcos, Veracruz</span>
         <h1>
           Tu próximo iPhone
           <br />
           <em>comienza aquí.</em>
         </h1>
         <p>
-          Explora una selección curada de iPhones y encuentra el ideal para ti,
-          con información clara en cada detalle.
+          Consulta el precio y la disponibilidad de cada iPhone. Coordina la
+          entrega en Coatza o solicita un envío dentro de México.
         </p>
         <button
           type="button"

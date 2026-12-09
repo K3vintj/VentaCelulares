@@ -6,6 +6,8 @@
  * No incluir contraseñas, tokens ni credenciales en este módulo.
  */
 
+import { storeIdentity } from "./store-pages"
+
 export type OptionalValue = string | null
 
 export type CommercialNotice = {
@@ -120,10 +122,10 @@ export type CommercialConfig = {
 }
 
 export const commercialConfig: CommercialConfig = {
-  businessName: "Alexxziño Store",
+  businessName: storeIdentity.name,
 
   description:
-    "Especialistas en iPhone. Equipos nuevos y seminuevos con información clara, atención directa y una experiencia de compra premium.",
+    "iPhone nuevos y seminuevos en Coatzacoalcos, Veracruz. Coordina la entrega local o consulta envíos dentro de México.",
 
   logoSrc: `${import.meta.env.BASE_URL}logo-alexxzino.jpg`,
 
@@ -142,9 +144,9 @@ export const commercialConfig: CommercialConfig = {
   social: {
     facebook: null,
 
-    instagram: "https://www.instagram.com/alexxzino_store/",
+    instagram: storeIdentity.social.instagram,
 
-    tiktok: "https://www.tiktok.com/@alexxzinostore",
+    tiktok: storeIdentity.social.tiktok,
   },
 
   policies: {

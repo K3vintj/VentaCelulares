@@ -33,8 +33,8 @@ export function Welcome({
           <em>comienza aquí.</em>
         </h1>
         <p>
-          Consulta el precio y la disponibilidad de cada iPhone. Coordina la
-          entrega en Coatza o solicita un envío dentro de México.
+          Consulta los iPhone disponibles en Coatza. Compara precios y coordina
+          tu compra por WhatsApp, con entrega local o envío dentro de México.
         </p>
         <button
           type="button"

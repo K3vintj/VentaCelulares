@@ -34,9 +34,9 @@ export const productIdAtPath = (path: string) => {
 }
 
 export const storePages = [
-  { path: storePaths.welcome, title: `Venta de celulares en Coatzacoalcos | ${storeIdentity.name}`, description: "Encuentra celulares iPhone nuevos y seminuevos en Coatzacoalcos, Veracruz. Consulta disponibilidad y coordina tu entrega local o envío dentro de México." },
-  { path: storePaths.catalog, title: `iPhone y AirPods en Coatzacoalcos | ${storeIdentity.name}`, description: "Consulta modelos, precios y condición de los iPhone y AirPods de Alexxziño Store. Pide información por WhatsApp y coordina tu entrega en Coatzacoalcos." },
-  { path: storePaths.contact, title: `Contacto y entregas en Coatzacoalcos | ${storeIdentity.name}`, description: "Coordina tu entrega local en Coatzacoalcos o consulta un envío dentro de México. Contacta a Alexxziño Store por WhatsApp, Instagram o TikTok." },
+  { path: storePaths.welcome, title: `Venta de celulares en Coatzacoalcos | ${storeIdentity.name}`, description: "Consulta precios y disponibilidad para comprar un iPhone en Coatza. Coordina tu compra por WhatsApp, con entrega local o envío dentro de México." },
+  { path: storePaths.catalog, title: `iPhone nuevos y seminuevos en Coatzacoalcos | ${storeIdentity.name}`, description: "Compara precios de iPhone nuevos y seminuevos en Coatzacoalcos, Veracruz. Revisa la capacidad, la salud de la batería y la garantía de cada equipo." },
+  { path: storePaths.contact, title: `Contacto y entregas en Coatzacoalcos | ${storeIdentity.name}`, description: "Coordina por WhatsApp la entrega de tu iPhone en Coatzacoalcos, Veracruz. Si estás en otra ciudad, consulta las opciones de envío dentro de México." },
   { path: storePaths.notices, title: "Garantía y condiciones de compra | Alexxziño Store", description: "Consulta la garantía comercial, las verificaciones de los equipos y las condiciones de compra y entrega de Alexxziño Store." },
   { path: storePaths.privacy, title: "Aviso de privacidad | Alexxziño Store", description: "Conoce qué datos solicita Alexxziño Store y cómo se utilizan para atender las solicitudes de compra." },
   { path: storePaths.cookies, title: "Política de cookies | Alexxziño Store", description: "Consulta qué cookies y datos guarda la tienda en tu navegador." },

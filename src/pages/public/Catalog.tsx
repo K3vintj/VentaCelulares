@@ -79,11 +79,11 @@ export function Catalog({
         <aside className="catalog-hero-support">
           <span className="catalog-hero-accent" aria-hidden="true" />
           <h2 className="catalog-hero-support-title">
-            Entrega local y envíos
+            iPhone nuevos y seminuevos
           </h2>
           <p className="catalog-hero-support-text">
-            Consulta el precio, la condición y la disponibilidad de cada equipo.
-            Coordina la entrega en Coatzacoalcos por WhatsApp.
+            Compara precios y condiciones. En la ficha de cada iPhone puedes
+            consultar la capacidad, la salud de la batería y la garantía.
           </p>
         </aside>
       </section>

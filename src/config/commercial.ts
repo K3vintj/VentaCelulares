@@ -125,7 +125,7 @@ export const commercialConfig: CommercialConfig = {
   businessName: storeIdentity.name,
 
   description:
-    "iPhone nuevos y seminuevos en Coatzacoalcos, Veracruz. Coordina la entrega local o consulta envíos dentro de México.",
+    "Coordina por WhatsApp la entrega de tu iPhone en Coatzacoalcos, Veracruz. Si estás en otra ciudad, consulta las opciones de envío dentro de México.",
 
   logoSrc: `${import.meta.env.BASE_URL}logo-alexxzino.jpg`,
 

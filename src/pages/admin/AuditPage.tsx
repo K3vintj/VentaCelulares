@@ -9,6 +9,7 @@ import { formatDate } from "@/utils/format"
 
 const actions: Record<string, string> = {
   create: "Alta de producto", update: "Edición", status: "Cambio de estado",
+  correct_sale: "Corrección de venta", void_sale: "Anulación de venta",
   update_discount: "Cambio de descuento",
   archive: "Archivo de producto", upload_photo: "Fotografía agregada",
   reorder_photos: "Orden de fotografías", delete_photo: "Fotografía eliminada",
@@ -16,7 +17,7 @@ const actions: Record<string, string> = {
   delivery: "Entrega actualizada", change_password: "Cambio de contraseña",
   operator_password_recovery: "Recuperación de acceso", operator_update_email: "Cambio de correo administrativo",
 }
-const entities: Record<string, string> = { Product: "Producto", Order: "Solicitud", BusinessConfig: "Configuración", AdminUser: "Administrador" }
+const entities: Record<string, string> = { Sale: "Venta", Product: "Producto", Order: "Solicitud", BusinessConfig: "Configuración", AdminUser: "Administrador" }
 const emptyFilters = { action: "", entityType: "", entityId: "", from: "", to: "" }
 export function AuditPage() {
   const [form, setForm] = useState(emptyFilters)

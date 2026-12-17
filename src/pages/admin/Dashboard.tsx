@@ -4,7 +4,7 @@ import { useData } from "@/hooks/useData"
 import { api } from "@/services/api"
 import { mxn as money } from "@/utils/format"
 
-export function Dashboard() {
+export function Dashboard({openFinance}: {openFinance: () => void}) {
   const { data, error, loading, reload } = useData(api.dashboard)
   return (
     <div className="admin-content page-enter">
@@ -19,12 +19,13 @@ export function Dashboard() {
             {[
               ["Ventas registradas", data.salesCount],
               ["Ingresos del mes", money(data.monthRevenue)],
-              ["iPhones disponibles", data.inventory.available],
+              ["Equipos disponibles", data.inventory.available],
               ["Pedidos pendientes", data.pendingOrders],
             ].map(([label, value]) => (
               <article className="stat-card" key={label}>
                 <span>{label}</span>
                 <strong>{value}</strong>
+                {label === "Ingresos del mes" && <button className="text-link" onClick={openFinance}>Ver desglose →</button>}
               </article>
             ))}
           </div>

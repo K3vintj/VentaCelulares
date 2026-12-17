@@ -115,6 +115,29 @@ try {
   assert.equal((await call("admin.dashboard")).revenue, 1100)
   assert.equal((await call("admin.sales")).sales.length, 1)
   assert.equal((await call("admin.audit", { action: "sale", limit: 1 })).total, 1)
+  const finance = async (op, a = {}, actor = "test-admin") =>
+    (await db.query("select public.vc_finance($1,$2::jsonb,$3) as result", [op, JSON.stringify(a), actor])).rows[0].result
+  await assert.rejects(finance("list", {}, null), { detail: "401" })
+  const [{ id }] = (await finance("list")).sales
+  const change = { id, revision: 0, finalPrice: 950, unitCost: 600, reason: "Importe incorrecto",
+    soldAt: "2025-01-31T23:40:00-06:00", paymentMethod: "Transferencia" }
+  await finance("correct", change)
+  await assert.rejects(finance("correct", change), { detail: "409" })
+  assert.equal((await call("admin.dashboard")).revenue, 950)
+  assert.equal((await call("admin.dashboard")).monthRevenue, 0)
+  assert.equal((await finance("list")).sales[0].unitCost, 600)
+  const undo = { id, revision: 1, reason: "Venta registrada por error", recovered: true }
+  await assert.rejects(finance("void", { ...undo, recovered: false }), { detail: "409" })
+  await finance("void", undo)
+  await assert.rejects(finance("void", undo), { detail: "409" })
+  assert.equal((await call("admin.dashboard")).revenue, 0)
+  assert.equal((await call("admin.orders", {status:"cancelada"})).orders.find(o=>o.id===reserved.id).delivery, null)
+  assert.equal((await call("public.product", {id:product.sku})).product.status, "Disponible")
+  assert.equal((await call("admin.audit", {action:"void_sale"})).total, 1)
+  const direct = await finance("create", {productId:product.sku, finalPrice:1000, unitCost:750, paymentMethod:"Efectivo"})
+  assert.equal(direct.sale.unitCost, 750)
+  assert.equal((await finance("list")).sales.length, 2)
+  await finance("void", {...undo,id:direct.sale.id,revision:0})
   await call("admin.product.archive", { id: product.sku })
   assert.equal((await call("public.products")).total, 0)
   await assert.rejects(discount(product.sku, 750, 1100, null), { code: "P0001", detail: "404" })

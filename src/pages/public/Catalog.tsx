@@ -25,13 +25,14 @@ export function Catalog({
   onRetry?: () => void
 }) {
   const [query, setQuery] = useState("")
+  const [category, setCategory] = useState("Todos")
   const [status, setStatus] = useState("Todos")
   const [conditionFilter, setConditionFilter] =
     useState<"Todos" | DeviceCondition>("Todos")
   const [sort, setSort] = useState("Recientes")
   const [filtersOpen, setFiltersOpen] = useState(false)
   const activeFilterCount =
-    (status !== "Todos" ? 1 : 0) + (conditionFilter !== "Todos" ? 1 : 0)
+    (category !== "Todos" ? 1 : 0) + (status !== "Todos" ? 1 : 0) + (conditionFilter !== "Todos" ? 1 : 0)
   const publishedProducts = useMemo(
     () => products.filter((p) => p.isPublished && !p.isArchived),
     [products],
@@ -39,6 +40,7 @@ export function Catalog({
   const filtered = useMemo(() => {
     const result = publishedProducts.filter(
       (p) =>
+        (category === "Todos" || category.toLowerCase() === (p.deviceType ?? "iphone")) &&
         (status === "Todos" || p.status === status) &&
         (conditionFilter === "Todos" ||
           normalizeCondition(p.condition) === conditionFilter) &&
@@ -47,8 +49,9 @@ export function Catalog({
           .includes(query.toLowerCase()),
     )
     return result.sort(catalogOrder(sort))
-  }, [publishedProducts, query, status, conditionFilter, sort])
+  }, [publishedProducts, category, query, status, conditionFilter, sort])
   const handleClearFilters = () => {
+    setCategory("Todos")
     setStatus("Todos")
     setConditionFilter("Todos")
     setSort("Recientes")
@@ -119,6 +122,10 @@ export function Catalog({
           )}
         </Button>
       </section>
+      <div className="category-switch" role="group" aria-label="Categoría">
+        {["Todos", "iPhone", "AirPods"].map(name => <button key={name} type="button"
+          aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
+      </div>
       <CatalogFilters
         open={filtersOpen}
         status={status}

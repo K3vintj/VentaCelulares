@@ -35,6 +35,7 @@ export function SaleForm({
         productId,
         ...(order ? { orderId: order.id } : {}),
         finalPrice: Number(price),
+        unitCost: form.get("cost") ? Number(form.get("cost")) : null,
         paymentMethod: String(form.get("payment")),
       })
       onSaved()
@@ -85,6 +86,9 @@ export function SaleForm({
             value={price}
             onChange={(e) => setPrice(e.target.value)}
           />
+        </Field>
+        <Field label="Costo de adquisición (MXN, opcional)">
+          <input key={productId} name="cost" type="number" min={0} max={10000000} placeholder="Pendiente de registrar" />
         </Field>
         <Field label="Método de pago externo">
           <select name="payment">

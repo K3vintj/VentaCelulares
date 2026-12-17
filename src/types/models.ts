@@ -96,6 +96,18 @@ export type Sale = {
   product?: Product & { sku: string }
   order?: Order | null
 }
+export type FinancialSale = Omit<Sale,"order"|"product"> & {
+  unitCost: number | null
+  revision: number
+  product: { sku: string; name: string }
+  order: { folio: string | null } | null
+  voidedAt?: string
+  reason?: string
+}
+export type SaleChange = Pick<FinancialSale,"id"|"revision"> & { reason: string } & (
+  | { op:"void"; recovered:boolean }
+  | ({ op:"correct" } & Pick<FinancialSale,"unitCost"|"finalPrice"|"paymentMethod"|"soldAt">)
+)
 export type Order = {
   id: string
   folio: string

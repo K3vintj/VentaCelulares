@@ -228,9 +228,21 @@ async function handle(request: Request) {
     case "GET /api/admin/dashboard": return json(await rpc("admin.dashboard"))
     case "GET /api/admin/audit": return json(await rpc("admin.audit", auditQuery.parse(query)))
     case "PUT /api/admin/config": return json(await rpc("admin.config", configSchema.parse(await body(request))))
+    case "GET /api/admin/finance":
+      return json(await databaseCall("vc_finance", { op: "list", a: {}, actor }))
+    case "PATCH /api/admin/finance": {
+      const base = z.object({ id: identifier, revision: z.number().int().nonnegative(), reason: z.string().trim().min(3).max(500) })
+      const change = z.discriminatedUnion("op", [
+        base.extend({ op: z.literal("void"), recovered: z.literal(true) }),
+        base.extend({ op: z.literal("correct"), soldAt: z.string().datetime({ offset: true }),
+          finalPrice: z.number().int().min(1).max(10_000_000), unitCost: z.number().int().min(0).max(10_000_000).nullable(),
+          paymentMethod: z.enum(["Efectivo", "Transferencia"]) }),
+      ]).parse(await body(request))
+      return json(await databaseCall("vc_finance", { op: change.op, a: change, actor }))
+    }
     case "POST /api/admin/sales": {
-      const sale = z.object({ productId: identifier, orderId: identifier.optional(), finalPrice: z.number().int().min(1).max(10_000_000), paymentMethod: z.enum(["Efectivo", "Transferencia"]) }).parse(await body(request))
-      return json(await rpc("admin.sale.create", sale), 201)
+      const sale = z.object({ unitCost: z.number().int().min(0).max(10_000_000).nullable().optional(), productId: identifier, orderId: identifier.optional(), finalPrice: z.number().int().min(1).max(10_000_000), paymentMethod: z.enum(["Efectivo", "Transferencia"]) }).parse(await body(request))
+      return json(await databaseCall("vc_finance", { op: "create", a: sale, actor }), 201)
     }
   }
   const reference = path.match(/^\/api\/admin\/gallery\/([^/]+)$/)

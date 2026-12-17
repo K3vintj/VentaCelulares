@@ -11,6 +11,7 @@ const adminNav: { id: AdminView; label: string; icon: string }[] = [
   { id: "discounts", label: "Descuentos", icon: "tag" },
   { id: "inventory", label: "Inventario", icon: "chart" },
   { id: "orders", label: "Pedidos", icon: "orders" },
+  { id: "finance", label: "Finanzas", icon: "chart" },
   { id: "notices", label: "Avisos", icon: "info" },
   { id: "settings", label: "Configuración", icon: "settings" },
   { id: "audit", label: "Bitácora", icon: "orders" },

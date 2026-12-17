@@ -1,4 +1,5 @@
 import { ProductCard } from "@/components/store/ProductCard"
+import { CustomerGallery } from "@/components/store/CustomerGallery"
 import { ProductPrice } from "@/components/store/ProductPrice"
 import { StoreFooter } from "@/components/store/StoreFooter"
 import { StoreHeader } from "@/components/store/StoreHeader"
@@ -183,6 +184,7 @@ export function Detail({
           {related.map((p) => <ProductCard product={p} key={p.id} />)}
         </div>
       </section>}
+      {!isAirPods && <CustomerGallery />}
       <StoreFooter
         onOpenNotices={onOpenNotices}
         onOpenContact={onOpenContact}

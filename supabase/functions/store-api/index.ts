@@ -93,6 +93,10 @@ function formatProduct(product: Row) {
     biometric: product.biometric === "FACE_ID" ? "Face ID" : product.biometric === "TOUCH_ID" ? "Touch ID" : "No aplica",
     image: photos[0]?.url ?? "/favicon.svg", imageKind: photos[0]?.kind ?? "unit" }
 }
+const parseProduct = (input: unknown) => ({
+  ...productSchema.parse(input),
+  sameFunctionsVerified: z.object({ sameFunctionsVerified: z.boolean().optional() }).parse(input).sameFunctionsVerified ?? false,
+})
 const parseOrigin = (input: unknown) => z.object({
   headphoneOrigin: z.enum(["original","replica"]).nullish(),
 }).parse(input).headphoneOrigin ?? null
@@ -222,7 +226,7 @@ async function handle(request: Request) {
     }
     case "POST /api/admin/products": {
       const input = await body(request)
-      const product = productSchema.parse(input)
+      const product = parseProduct(input)
       requireValue(!product.isPublished || product.referenceVariantId, 400, "Selecciona una imagen de biblioteca o guarda el borrador para agregar fotografías")
       const result = await databaseCall("vc_save_product", { payload: product, target_id: null, origin_kind: parseOrigin(input), actor })
       return json({ product: formatProduct(result.product) }, 201)
@@ -275,7 +279,7 @@ async function handle(request: Request) {
       if (input && typeof input === "object" && !("referenceVariantId" in input)) {
         input.referenceVariantId = (await rpc("admin.product", { id })).product.referenceVariantId
       }
-      const result = await databaseCall("vc_save_product", { payload: productSchema.parse(input), target_id: id, origin_kind: parseOrigin(input), actor })
+      const result = await databaseCall("vc_save_product", { payload: parseProduct(input), target_id: id, origin_kind: parseOrigin(input), actor })
       return json({ product: formatProduct(result.product) })
     }
     if (!section && method === "DELETE") return json(await rpc("admin.product.archive", { id }))

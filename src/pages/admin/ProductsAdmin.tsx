@@ -96,7 +96,7 @@ export function ProductsAdmin({
     })
   }
   const updateReference = (patch: Partial<ProductFormValues>) => {
-    setForm((current) => ({ ...current, ...patch }))
+    setForm((current) => ({ ...current, ...patch, sameFunctionsVerified: false }))
     setErrors((current) => {
       const next = { ...current }
       for (const key of ["name", "color", "storage", "referenceVariantId", "headphoneOrigin", "form"] as const) delete next[key]
@@ -182,6 +182,7 @@ export function ProductsAdmin({
       id:
         form.id.trim() || `VC-${String(products.length + 1).padStart(3, "0")}`,
       name: form.name.trim(),
+      sameFunctionsVerified: isAirPods && form.headphoneOrigin === "replica" && form.techInfoVerified && form.sameFunctionsVerified,
       headphoneOrigin: isAirPods ? form.headphoneOrigin : null,
       storage: form.storage,
       color: form.color.trim(),
@@ -625,6 +626,14 @@ export function ProductsAdmin({
                     se marca, se mostrará como no verificada en la ficha.
                   </span>
                 </label>
+                {isAirPods && form.headphoneOrigin === "replica" && (
+                  <label className="check-row form-check">
+                    <input type="checkbox" name="sameFunctionsVerified"
+                      checked={form.techInfoVerified && form.sameFunctionsVerified}
+                      disabled={!form.techInfoVerified} onChange={handleFieldChange} />
+                    <span>Comprobé que esta unidad ofrece todas las funciones que el modelo original. Mostrar esta información en la ficha.</span>
+                  </label>
+                )}
               </section>
               <section className="form-section">
                 <h3>Verificación comercial obligatoria</h3>

@@ -28,20 +28,20 @@ export function ProductCard({ product }: { product: Product }) {
       >
         <ProductImage src={product.image} kind={product.imageKind} />
         <StatusBadge status={product.status} />
-        <ConditionBadge condition={condition} />
+        {product.deviceType === "airpods" && <ConditionBadge condition={condition} />}
         <span className="view-circle" aria-hidden="true">
           <Icon name="arrow" />
         </span>
       </a>
       <div className="product-info">
-        <div>
-          {product.conditionNote && (
-            <p className="condition-grade">{product.conditionNote}</p>
-          )}
-          <h3>{displayModel(product)}</h3>
-            <HeadphoneBadge product={product}  />
-        </div>
+        <h3>{displayModel(product)}</h3>
         <ProductPrice product={product} className="product-price" />
+        <div className="product-labels">
+          {product.deviceType === "airpods"
+            ? <HeadphoneBadge product={product} compact />
+            : <ConditionBadge condition={condition} />}
+          {product.conditionNote && <span className="condition-grade">{product.conditionNote}</span>}
+        </div>
         <div className="product-meta">
           <span>{product.storage}</span>
           <span>{product.color}</span>

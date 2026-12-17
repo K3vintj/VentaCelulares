@@ -5,13 +5,13 @@ type Unit = Pick<Product, "name" | "deviceType" | "headphoneOrigin">
 export function originLabel(product: Unit) {
   if (product.deviceType !== "airpods") return ""
   if (product.headphoneOrigin === "original") return "Original Apple"
-  if (product.headphoneOrigin === "replica") return "Réplica 1:1"
+  if (product.headphoneOrigin === "replica") return "De terceros"
   return "Origen por confirmar"
 }
 
 export function displayModel(product: Unit) {
-  return product.deviceType === "airpods" && product.headphoneOrigin !== "original"
-    ? "Audífonos tipo " + product.name
+  return product.deviceType === "airpods" && product.headphoneOrigin === "replica"
+    ? product.name + " 1:1"
     : product.name
 }
 

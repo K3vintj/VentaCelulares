@@ -152,20 +152,27 @@ try {
   assert.equal(publishedAirPods.name, airPods.name)
   assert.equal(publishedAirPods.storage, airPods.storage)
   assert.equal(publishedAirPods.photos.length, 1)
-  const saveAudio = async (kind) => (await db.query("select public.vc_save_product($1::jsonb,$2,$3,$4) as result",
-    [JSON.stringify({...airPods,isPublished:true}), draft.id,kind,"test-admin"])).rows[0].result.product
+  const saveAudio = async (kind, sameFunctionsVerified = false) => (await db.query("select public.vc_save_product($1::jsonb,$2,$3,$4) as result",
+    [JSON.stringify({...airPods,isPublished:true,sameFunctionsVerified}), draft.id,kind,"test-admin"])).rows[0].result.product
   await assert.rejects(saveAudio(null), {detail:"400"})
   assert.equal((await saveAudio("original")).headphoneOrigin,"original")
   const firstRequest = {...request, requestKey:crypto.randomUUID(),productId:draft.id}
   assert.match((await call("public.order.create",firstRequest)).order.productNameSnapshot,/Original Apple/)
-  assert.equal((await saveAudio("replica")).headphoneOrigin,"replica")
+  await assert.rejects(saveAudio("original", true), {detail:"400"})
+  assert.equal((await saveAudio("replica",true)).sameFunctionsVerified,true)
   assert.match((await call("public.order.create",firstRequest)).order.productNameSnapshot,/Original Apple/)
   const secondRequest = {...firstRequest,requestKey:crypto.randomUUID()}
-  assert.match((await call("public.order.create",secondRequest)).order.productNameSnapshot,/Réplica 1:1/)
+  assert.match((await call("public.order.create",secondRequest)).order.productNameSnapshot,/AirPods Pro 2 1:1 · De terceros/)
   assert.equal((await call("public.product",{id:draft.id})).product.headphoneOrigin,"replica")
   const { order: airPodsOrder } = await call("admin.reserve", { ...request, requestKey: crypto.randomUUID(), productId: draft.id, expectedStatus: "Disponible" })
-  assert.match(airPodsOrder.productNameSnapshot,/Réplica 1:1/)
+  assert.match(airPodsOrder.productNameSnapshot,/AirPods Pro 2 1:1 · De terceros · MagSafe/)
   assert.equal(airPodsOrder.priceSnapshot, airPods.salePrice)
+  const pro3 = { ...airPods, name:"AirPods Pro 3", referenceVariantId:"airpods-pro-3/magsafe-usb-c",sku:"VC-TEST-PRO3",isPublished:true,sameFunctionsVerified:true }
+  const savePro3 = (kind) => db.query("select public.vc_save_product($1::jsonb,null,$2,$3)",[JSON.stringify(pro3),kind,"test-admin"])
+  await assert.rejects(savePro3(null),{detail:"400"})
+  await savePro3("replica")
+  const pro3Order = await call("public.order.create",{...request,requestKey:crypto.randomUUID(),productId:pro3.sku})
+  assert.equal(pro3Order.order.productNameSnapshot,"AirPods Pro 3 1:1 · De terceros · MagSafe (USB-C)")
   const rate = () => db.query("select public.vc_store_rate('test',1,60) as allowed")
   assert.equal((await rate()).rows[0].allowed, true)
   assert.equal((await rate()).rows[0].allowed, false)

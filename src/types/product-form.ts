@@ -3,6 +3,7 @@ import type { BiometricOption, DeviceCondition, DeviceType, Status } from "@/typ
 export type ProductFormValues = {
   id: string
   name: string
+  sameFunctionsVerified: boolean
   headphoneOrigin: "original" | "replica" | null
   deviceType: DeviceType
   storage: string

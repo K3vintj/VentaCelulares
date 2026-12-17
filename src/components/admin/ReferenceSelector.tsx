@@ -70,7 +70,7 @@ export function ReferenceSelector({ form, errors, onChange }: {
           }}>
             <option value="">Selecciona el tipo</option>
             <option value="original">Original Apple</option>
-            <option value="replica">Réplica 1:1 · No original de Apple</option>
+            <option value="replica">Versión 1:1 de terceros</option>
           </select>
         </Field>}
         <Field label="Color" required error={errors.color}>

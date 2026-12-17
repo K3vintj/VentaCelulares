@@ -33,6 +33,17 @@
           "photo": "airpods-pro-2-usb-c"
         }
       ]
+    },
+    {
+      "id": "airpods-pro-3",
+      "name": "AirPods Pro 3",
+      "variants": [
+        {
+          "id": "magsafe-usb-c",
+          "chargingCase": "MagSafe (USB-C)",
+          "photo": "airpods-pro-3"
+        }
+      ]
     }
   ],
   "photos": [
@@ -68,6 +79,17 @@
       "width": 1000,
       "height": 1000,
       "bytes": 105704
+    },
+    {
+      "id": "airpods-pro-3",
+      "imageUrl": "/product-library/airpods-pro-3-v1.webp",
+      "sourcePage": "https://support.apple.com/en-us/125135",
+      "sourceUrl": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/airpods-pro-3-hero.png",
+      "sourceSha256": "c30e6be1672f0febe47c3de101444fefcff84e1825026e2c4ecb686fa4c75a8e",
+      "assetSha256": "fc57295c4111d73509aa9665705fba4c9c9496b3400bbad59a0ec1d2afa8529d",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 102376
     }
   ]
 }

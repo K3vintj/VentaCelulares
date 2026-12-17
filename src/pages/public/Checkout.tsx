@@ -1,25 +1,58 @@
 import type { Navigation } from "@/components/store/FlowLayout"
 import { Brand, FooterLinks } from "@/components/store/FlowLayout"
-import { Field } from "@/components/ui"
+import { Button, Field } from "@/components/ui"
+import { useData } from "@/hooks/useData"
+import { canRequest } from "@/utils/availability"
 import { api, ApiError } from "@/services/api"
 import type { OrderConfirmation, Product } from "@/types/models"
 import type { FormEvent } from "react"
-import { useState } from "react"
-import { useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { errorMessage } from "@/utils/errors"
 import { LegalLink } from "@/components/legal/LegalLink"
 import { ProductImage } from "@/components/ProductImage"
 import { ProductPrice } from "@/components/store/ProductPrice"
 
-export function Checkout({
-  product,
-  onBack,
-  onComplete,
-  ...navigation
-}: Navigation & {
+type CheckoutProps = Navigation & {
   product: Product
   onBack: () => void
   onComplete: (data: OrderConfirmation) => void
+}
+
+export function Checkout({ product: selected, onInventoryChange, ...props }: CheckoutProps & {
+  onInventoryChange: () => void
+}) {
+  const load = useCallback(() => api.product(selected.id), [selected.id])
+  const { data, loading, error, reload } = useData(load)
+  const [unavailable, setUnavailable] = useState(false)
+  const product = data?.product
+  const stale = unavailable || (product && product.status !== selected.status)
+  useEffect(() => {
+    if (stale) onInventoryChange()
+  }, [stale, onInventoryChange])
+  if (loading || error || unavailable || !product || !canRequest(product)) {
+    return (
+      <main id="main-content" tabIndex={-1} className="catalog page-enter">
+        <div className="empty-state" role="status">
+          {loading ? <p>Verificando disponibilidad…</p> : <>
+            <h1>{error || "Este equipo ya no acepta solicitudes"}</h1>
+            {error && <Button onClick={() => void reload()}>Reintentar</Button>}
+            <Button onClick={props.onOpenCatalog}>Volver al catálogo</Button>
+          </>}
+        </div>
+      </main>
+    )
+  }
+  return <CheckoutForm {...props} product={product} onUnavailable={() => setUnavailable(true)} />
+}
+
+function CheckoutForm({
+  product,
+  onBack,
+  onComplete,
+  onUnavailable,
+  ...navigation
+}: CheckoutProps & {
+  onUnavailable: () => void
 }) {
   const [mode, setMode] = useState<"local" | "envio">("local")
   const [busy, setBusy] = useState(false)
@@ -28,7 +61,7 @@ export function Checkout({
   const inFlight = useRef(false)
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (inFlight.current) return
+    if (inFlight.current || !canRequest(product)) return
     const data = new FormData(event.currentTarget)
     const body = {
       productId: product.dbId || product.id,
@@ -49,6 +82,16 @@ export function Checkout({
     try {
       onComplete(await api.createOrder(body, attempt.current.key))
     } catch (e) {
+      if (e instanceof ApiError && (e.status === 404 || e.status === 409)) {
+        // A conflict can also refer to the idempotency key. Check the unit again.
+        const current = await api.product(product.id).catch((failure) =>
+          failure instanceof ApiError && failure.status === 404 ? null : undefined,
+        )
+        if (current === null || (current && !canRequest(current.product))) {
+          onUnavailable()
+          return
+        }
+      }
       setError(
         e instanceof ApiError && e.fields
           ? `${e.message}. ${Object.values(e.fields).flat().join(". ")}`

@@ -1,5 +1,6 @@
 import { State, Title } from "@/components/admin/AdminUi"
 import { PasswordForm } from "@/components/admin/PasswordForm"
+import { GallerySettings } from "@/components/admin/GallerySettings"
 import { Field } from "@/components/ui"
 import { useData } from "@/hooks/useData"
 import { api } from "@/services/api"
@@ -170,6 +171,7 @@ export function ConfigPage({
           </footer>
         </form>
       )}
+      {!notices && <GallerySettings />}
       {!notices && <PasswordForm />}
       </div>
     </div>

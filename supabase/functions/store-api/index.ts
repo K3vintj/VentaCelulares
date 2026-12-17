@@ -4,6 +4,7 @@ import { configSchema, deliverySchema, discountSchema, orderSchema, productSchem
 import { AIRPODS_MODELS, getAirPodsModel, iphoneModels, resolveReference } from "../_shared/generated/library.js"
 import { createInstagramFeed } from "../_shared/generated/instagram.js"
 import { createTikTokProfile } from "../_shared/generated/tiktok.js"
+import { addReference, galleryBytes, GalleryError, listGallery, removeReference } from "../_shared/generated/gallery.js"
 
 const config = {
   url: Deno.env.get("SUPABASE_URL") ?? "",
@@ -178,6 +179,11 @@ async function handle(request: Request) {
   switch (route) {
     case "GET /api/health/ready": return json(await rpc("public.ready"))
     case "GET /api/config": return json(await rpc("public.config"))
+    case "GET /api/gallery": return json(await listGallery(db.storage.from(config.bucket)))
+    case "POST /api/admin/gallery": {
+      const mime = request.headers.get("Content-Type")?.split(";")[0]
+      return json(await addReference(db.storage.from(config.bucket), mime, await readBody(request, galleryBytes)), 201)
+    }
     case "GET /api/product-library": return json({ airPods: AIRPODS_MODELS, models: iphoneModels.map((model: Row) => ({ ...model, available: true })) })
     case "GET /api/instagram/feed": {
       const feed = await instagram()
@@ -227,6 +233,8 @@ async function handle(request: Request) {
       return json(await rpc("admin.sale.create", sale), 201)
     }
   }
+  const reference = path.match(/^\/api\/admin\/gallery\/([^/]+)$/)
+  if (reference && method === "DELETE") return json(await removeReference(db.storage.from(config.bucket), reference[1]))
   const publicProduct = path.match(/^\/api\/products\/([^/]+)$/)
   if (publicProduct && method === "GET") {
     const result = await rpc("public.product", { id: identifier.parse(decodeURIComponent(publicProduct[1])) })
@@ -308,7 +316,7 @@ Deno.serve(async (request) => {
     const result = await handle(request)
     return request.method === "HEAD" ? new Response(null, result) : result
   } catch (error) {
-    if (error instanceof HttpError) return json({ error: error.message }, error.status)
+    if (error instanceof HttpError || error instanceof GalleryError) return json({ error: error.message }, error.status)
     if (error instanceof z.ZodError) return json({
       error: "Revisa los campos de la solicitud", fields: z.flattenError(error).fieldErrors,
     }, 400)

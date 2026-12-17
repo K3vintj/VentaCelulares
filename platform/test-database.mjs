@@ -91,6 +91,13 @@ try {
   assert.equal(repeated.id, order.id)
   assert.equal(repeated.priceSnapshot, 800)
   await call("admin.reserve", { productId: product.sku, expectedStatus: "Disponible", orderId: order.id })
+  const assertUnavailable = async () => {
+    const before = (await call("admin.orders")).total
+    await assert.rejects(call("public.order.create", { ...request, requestKey: crypto.randomUUID() }, null),
+      { code: "P0001", detail: "409", message: /no está disponible/ })
+    assert.equal((await call("admin.orders")).total, before)
+  }
+  await assertUnavailable()
   assert.equal((await call("admin.orders", { status: "confirmada", deliveryStatus: "pendiente" })).total, 1)
   assert.equal((await call("admin.products")).products[0].linkedOrder.id, order.id)
   assert.equal(Object.hasOwn((await call("public.products")).products[0], "linkedOrder"), false)
@@ -100,6 +107,7 @@ try {
   assert.equal(reserved.priceSnapshot, 1100)
   const sale = { orderId: reserved.id, productId: product.sku, finalPrice: 1100, paymentMethod: "Efectivo" }
   await call("admin.sale.create", sale)
+  await assertUnavailable()
   await assert.rejects(call("admin.sale.create", sale), { code: "P0001", detail: "409" })
   const delivery = { mode: "local", status: "entregado", destination: null, carrier: null, trackingNumber: null, notes: null }
   await call("admin.delivery", { id: reserved.id, delivery })

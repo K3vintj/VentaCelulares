@@ -4,6 +4,14 @@ Catálogo por unidad física, solicitudes guardadas con folio y seguimiento por 
 
 La venta se coordina por fuera de la web. El administrador publica equipos, sube fotos y gestiona reservas, pedidos y ventas desde el panel. [Tienda](https://alexxzinostore.com/) · [Panel de administración](https://alexxzinostore.com/admin)
 
+## Catálogo y referencias
+
+El catálogo agrupa los equipos disponibles, reservados y vendidos, en ese orden. Los filtros de precio respetan los grupos. Solo los equipos disponibles reciben solicitudes. Una solicitud pendiente no reserva la unidad. Confirma el pedido o registra la venta para cambiar su disponibilidad.
+
+En **Admin → Configuración → Referencias de clientes** puedes publicar hasta 12 fotos autorizadas. Antes de subirlas, oculta datos personales y de pago. Elige una foto JPG, PNG o WebP de hasta 10 MB, revisa la vista previa, confirma el permiso y pulsa **Publicar referencia**. La galería se oculta cuando queda vacía. **Retirar** elimina la copia publicada de Storage.
+
+La galería usa la carpeta `customer-gallery/` del bucket de productos y no requiere migraciones SQL. Para habilitarla, publica la función `store-api` actualizada antes del Worker del mismo entorno.
+
 ## Preparar el proyecto en local
 
 Requiere Node.js 24, pnpm 10.34.3 y Git LFS para descargar los archivos gráficos. Ejecuta los comandos de PowerShell desde la raíz del repositorio.

@@ -1,11 +1,13 @@
 import { CatalogGridSkeleton } from "@/components/skeletons/CatalogGridSkeleton"
 import { CatalogFilters } from "@/components/store/CatalogFilters"
+import { CustomerGallery } from "@/components/store/CustomerGallery"
 import { ProductCard } from "@/components/store/ProductCard"
 import { StoreFooter } from "@/components/store/StoreFooter"
 import { StoreHeader } from "@/components/store/StoreHeader"
 import { Button, Icon } from "@/components/ui"
 import type { DeviceCondition, Product } from "@/types/models"
-import { effectivePrice, getConditionLabel, normalizeCondition } from "@/utils/products"
+import { getConditionLabel, normalizeCondition } from "@/utils/products"
+import { catalogOrder } from "@/utils/availability"
 import { useMemo, useState } from "react"
 
 export function Catalog({
@@ -32,7 +34,7 @@ export function Catalog({
   const activeFilterCount =
     (status !== "Todos" ? 1 : 0) + (conditionFilter !== "Todos" ? 1 : 0)
   const publishedProducts = useMemo(
-    () => products.filter((p) => p.isPublished),
+    () => products.filter((p) => p.isPublished && !p.isArchived),
     [products],
   )
   const filtered = useMemo(() => {
@@ -45,11 +47,7 @@ export function Catalog({
           .toLowerCase()
           .includes(query.toLowerCase()),
     )
-    if (sort === "Menor precio")
-      return [...result].sort((a, b) => effectivePrice(a) - effectivePrice(b))
-    if (sort === "Mayor precio")
-      return [...result].sort((a, b) => effectivePrice(b) - effectivePrice(a))
-    return result
+    return result.sort(catalogOrder(sort))
   }, [publishedProducts, query, status, conditionFilter, sort])
   const handleClearFilters = () => {
     setStatus("Todos")
@@ -187,6 +185,7 @@ export function Catalog({
           <p>Prueba con otro modelo o elimina los filtros.</p>
         </div>
       )}
+      <CustomerGallery />
       <StoreFooter
         onOpenNotices={onOpenNotices}
         onOpenContact={onOpenContact}

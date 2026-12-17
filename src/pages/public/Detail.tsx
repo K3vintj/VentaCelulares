@@ -6,6 +6,7 @@ import { Button, ConditionBadge, Icon, StatusBadge } from "@/components/ui"
 import { commercialConfig, getProductWarrantyText, openWhatsApp } from "@/config/commercial"
 import type { Product } from "@/types/models"
 import { getConditionLabel, normalizeCondition } from "@/utils/products"
+import { canRequest } from "@/utils/availability"
 import { useState } from "react"
 import { ProductImage } from "@/components/ProductImage"
 
@@ -25,6 +26,8 @@ export function Detail({
   onOpenContact: () => void
 }) {
   const [photo, setPhoto] = useState(0)
+  const available = canRequest(product)
+  const related = products.filter((p) => p.id !== product.id && canRequest(p)).slice(0, 3)
   const productPhotos = product.photos?.length
     ? product.photos
     : [{ id: "cover", url: product.image, kind: product.imageKind }]
@@ -140,58 +143,46 @@ export function Detail({
               </div>
             ))}
           </div>
-          <div className="detail-actions">
-            <Button
-              variant="gold"
-              onClick={onBuy}
-              disabled={product.status !== "Disponible"}
-            >
-              {product.status === "Disponible"
-                ? "Comprar ahora"
-                : "No disponible"}
-            </Button>
-            {commercialConfig.contact.whatsapp && (
-              <Button
-                variant="whatsapp"
-                icon="phone"
-                onClick={() =>
-                  openWhatsApp(
-                    `Hola, me interesa el ${product.name} (${product.id}).`,
-                  )
-                }
-              >
-                Consultar por WhatsApp
-              </Button>
-            )}
-          </div>
+          {available ? (
+            <div className="detail-actions">
+              <Button variant="gold" onClick={onBuy}>Comprar ahora</Button>
+              {commercialConfig.contact.whatsapp && (
+                <Button
+                  variant="whatsapp"
+                  icon="phone"
+                  onClick={() => openWhatsApp(`Hola, me interesa el ${product.name} (${product.id}).`)}
+                >
+                  Consultar por WhatsApp
+                </Button>
+              )}
+            </div>
+          ) : (
+            <Button variant="secondary" icon="arrow" onClick={onBack}>Volver al catálogo</Button>
+          )}
           <div className="request-note">
             <Icon name="info" size={18} />
-            <p>
-              Enviar una solicitud no procesa un pago ni garantiza una reserva.
-              Confirmaremos la disponibilidad contigo.
-            </p>
+            <p>{available
+              ? "Enviar una solicitud no procesa un pago ni garantiza una reserva. Confirmaremos la disponibilidad contigo."
+              : product.status === "Vendido"
+                ? "Este equipo ya se vendió y no acepta solicitudes."
+                : "Este equipo está reservado y no acepta nuevas solicitudes."}</p>
           </div>
         </div>
       </section>
-      <section className="related">
+      {related.length > 0 && <section className="related">
         <div className="related-heading">
           <div>
             <span className="eyebrow">También podrían gustarte</span>
-            <h2>Otros equipos seleccionados</h2>
+            <h2>Otros equipos disponibles</h2>
           </div>
           <Button variant="ghost" icon="arrow" onClick={onBack}>
             Ver catálogo
           </Button>
         </div>
         <div className="product-grid">
-          {products
-            .filter((p) => p.isPublished && p.id !== product.id)
-            .slice(0, 3)
-            .map((p) => (
-              <ProductCard product={p} key={p.id} />
-            ))}
+          {related.map((p) => <ProductCard product={p} key={p.id} />)}
         </div>
-      </section>
+      </section>}
       <StoreFooter
         onOpenNotices={onOpenNotices}
         onOpenContact={onOpenContact}

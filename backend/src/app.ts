@@ -16,6 +16,8 @@ import { observe } from "./observability.js";
 import { library } from "./catalog/library.js";
 import { instagram } from "./instagram.js";
 import { tiktok } from "./tiktok.js";
+import { storage } from "./storage.js";
+import { addReference, galleryBytes, listGallery, removeReference } from "./catalog/customer-gallery.js";
 import { reservations } from "./reservations.js";
 
 export const app = express();
@@ -64,7 +66,20 @@ app.use("/api/instagram", instagram);
 app.use("/api/tiktok", tiktok);
 app.use("/api/orders", publicOrders);
 app.use("/api/config", publicConfig);
+function galleryBucket() {
+  ensure(storage, 503, "El almacenamiento de fotografías no está configurado");
+  return storage.storage.from(env.SUPABASE_STORAGE_BUCKET);
+}
+app.get("/api/gallery", async (_req, res) => {
+  res.json(await listGallery(galleryBucket()));
+});
 app.use("/api/admin", requireAdmin);
+app.post("/api/admin/gallery", express.raw({ type: "image/jpeg", limit: galleryBytes }), async (req, res) => {
+  res.status(201).json(await addReference(galleryBucket(), req.get("Content-Type")?.split(";")[0], req.body));
+});
+app.delete("/api/admin/gallery/:id", async (req, res) => {
+  res.json(await removeReference(galleryBucket(), req.params.id));
+});
 app.use("/api/admin/products", products);
 app.use("/api/admin/orders", orders);
 app.use("/api/admin/reservations", reservations);

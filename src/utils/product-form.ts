@@ -6,6 +6,7 @@ import { normalizeCondition } from "@/utils/products"
 export const buildEmptyProductForm = (nextId: string): ProductFormValues => ({
   id: nextId,
   name: "",
+  headphoneOrigin: null,
   deviceType: "iphone",
   storage: "128 GB",
   color: "",
@@ -35,6 +36,7 @@ export const buildEmptyProductForm = (nextId: string): ProductFormValues => ({
 export const productToForm = (product: Product): ProductFormValues => ({
   id: product.id,
   name: product.name,
+  headphoneOrigin: product.headphoneOrigin ?? null,
   deviceType: product.deviceType ?? "iphone",
   storage: product.storage,
   color: product.color,

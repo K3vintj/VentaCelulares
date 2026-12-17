@@ -1,3 +1,4 @@
+import { fullModel } from "@/utils/headphones"
 import { CatalogGridSkeleton } from "@/components/skeletons/CatalogGridSkeleton"
 import { CatalogFilters } from "@/components/store/CatalogFilters"
 import { ProductCard } from "@/components/store/ProductCard"
@@ -44,7 +45,7 @@ export function Catalog({
         (status === "Todos" || p.status === status) &&
         (conditionFilter === "Todos" ||
           normalizeCondition(p.condition) === conditionFilter) &&
-        `${p.name} ${p.storage} ${p.color} ${getConditionLabel(p.condition)}`
+        `${fullModel(p)} ${p.storage} ${p.color} ${getConditionLabel(p.condition)}`
           .toLowerCase()
           .includes(query.toLowerCase()),
     )

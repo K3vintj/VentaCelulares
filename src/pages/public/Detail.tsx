@@ -1,3 +1,5 @@
+import { HeadphoneBadge } from "@/components/store/HeadphoneBadge"
+import { displayModel, fullModel } from "@/utils/headphones"
 import { ProductCard } from "@/components/store/ProductCard"
 import { CustomerGallery } from "@/components/store/CustomerGallery"
 import { ProductPrice } from "@/components/store/ProductPrice"
@@ -80,7 +82,7 @@ export function Detail({
       <div className="breadcrumb">
         <button onClick={onBack}>Catálogo</button>
         <Icon name="chevron" size={14} />
-        <span>{product.name}</span>
+        <span>{fullModel(product)}</span>
       </div>
       <section className="detail-layout">
         <div className="gallery">
@@ -89,7 +91,7 @@ export function Detail({
               key={photo}
               src={currentPhoto.url}
               kind={currentPhoto.kind}
-              alt={`${product.name}, vista ${photo + 1}`}
+              alt={`${fullModel(product)}, vista ${photo + 1}`}
               loading="eager"
             />
             <span className="photo-caption">{currentPhoto.kind === "reference" ? "Imagen de referencia del modelo y color" : "Fotografía del equipo"}</span>
@@ -116,7 +118,8 @@ export function Detail({
               <ConditionBadge condition={condition} />
             </div>
             <span className="sku">{product.id}</span>
-            <h1>{product.name}</h1>
+            <h1>{displayModel(product)}</h1>
+            <HeadphoneBadge product={product} detail />
             <p>{conditionDisplay}</p>
             <ProductPrice product={product} currency />
           </div>
@@ -151,7 +154,7 @@ export function Detail({
                 <Button
                   variant="whatsapp"
                   icon="phone"
-                  onClick={() => openWhatsApp(`Hola, me interesa el ${product.name} (${product.id}).`)}
+                  onClick={() => openWhatsApp(`Hola, me interesa ${fullModel(product)} (${product.id}).`)}
                 >
                   Consultar por WhatsApp
                 </Button>

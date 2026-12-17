@@ -1156,6 +1156,14 @@ h1 em,.section-heading h2 em { color: var(--gold-soft); font-style:normal; }
   opacity: 1;
   transform: none;
 }
+.headphone-type { margin: 9px 0; }
+.headphone-type > span {
+  display: inline-flex; align-items: center; padding: 4px 10px;
+  background: #caa45312; border: 1px solid #caa45370; border-radius: 999px;
+  color: #e3c47d; font: 600 12px/1.5 Inter,sans-serif;
+}
+.headphone-type > span.is-original { border-color: #519c7970; color: #9bdfbd; background: #4389651a; }
+.headphone-type > p { margin-top: 7px; font-size: 13px; line-height: 1.55; color: #c9c9ce; }
 .product-info {
   padding: 18px 10px 10px;
   display: grid;

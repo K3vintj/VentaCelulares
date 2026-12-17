@@ -152,7 +152,19 @@ try {
   assert.equal(publishedAirPods.name, airPods.name)
   assert.equal(publishedAirPods.storage, airPods.storage)
   assert.equal(publishedAirPods.photos.length, 1)
+  const saveAudio = async (kind) => (await db.query("select public.vc_save_product($1::jsonb,$2,$3,$4) as result",
+    [JSON.stringify({...airPods,isPublished:true}), draft.id,kind,"test-admin"])).rows[0].result.product
+  await assert.rejects(saveAudio(null), {detail:"400"})
+  assert.equal((await saveAudio("original")).headphoneOrigin,"original")
+  const firstRequest = {...request, requestKey:crypto.randomUUID(),productId:draft.id}
+  assert.match((await call("public.order.create",firstRequest)).order.productNameSnapshot,/Original Apple/)
+  assert.equal((await saveAudio("replica")).headphoneOrigin,"replica")
+  assert.match((await call("public.order.create",firstRequest)).order.productNameSnapshot,/Original Apple/)
+  const secondRequest = {...firstRequest,requestKey:crypto.randomUUID()}
+  assert.match((await call("public.order.create",secondRequest)).order.productNameSnapshot,/Réplica 1:1/)
+  assert.equal((await call("public.product",{id:draft.id})).product.headphoneOrigin,"replica")
   const { order: airPodsOrder } = await call("admin.reserve", { ...request, requestKey: crypto.randomUUID(), productId: draft.id, expectedStatus: "Disponible" })
+  assert.match(airPodsOrder.productNameSnapshot,/Réplica 1:1/)
   assert.equal(airPodsOrder.priceSnapshot, airPods.salePrice)
   const rate = () => db.query("select public.vc_store_rate('test',1,60) as allowed")
   assert.equal((await rate()).rows[0].allowed, true)

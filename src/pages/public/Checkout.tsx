@@ -1,3 +1,5 @@
+import { HeadphoneBadge } from "@/components/store/HeadphoneBadge"
+import { displayModel, fullModel } from "@/utils/headphones"
 import type { Navigation } from "@/components/store/FlowLayout"
 import { Brand, FooterLinks } from "@/components/store/FlowLayout"
 import { Button, Field } from "@/components/ui"
@@ -119,10 +121,11 @@ function CheckoutForm({
             entrega.
           </p>
           <div className="mini-product">
-            <ProductImage src={product.image} kind={product.imageKind} alt={product.name} />
+            <ProductImage src={product.image} kind={product.imageKind} alt={fullModel(product)} />
             <div>
               <span>{product.id}</span>
-              <h3>{product.name}</h3>
+              <h3>{displayModel(product)}</h3>
+            <HeadphoneBadge product={product}  />
               <p>
                 {product.storage} · {product.color}
               </p>

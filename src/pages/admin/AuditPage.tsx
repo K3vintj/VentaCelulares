@@ -9,6 +9,7 @@ import { formatDate } from "@/utils/format"
 
 const actions: Record<string, string> = {
   create: "Alta de producto", update: "Edición", status: "Cambio de estado",
+  headphone_origin: "Tipo de audífonos",
   correct_sale: "Corrección de venta", void_sale: "Anulación de venta",
   update_discount: "Cambio de descuento",
   archive: "Archivo de producto", upload_photo: "Fotografía agregada",

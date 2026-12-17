@@ -1,3 +1,5 @@
+import { HeadphoneBadge } from "@/components/store/HeadphoneBadge"
+import { displayModel, fullModel } from "@/utils/headphones"
 import { ConditionBadge, Icon, StatusBadge } from "@/components/ui"
 import { productPath } from "@/config/store-pages"
 import { storeHref } from "@/lib/store-navigation"
@@ -22,7 +24,7 @@ export function ProductCard({ product }: { product: Product }) {
       <a
         className="product-image"
         href={href}
-        aria-label={`Ver detalles de ${product.name}`}
+        aria-label={`Ver detalles de ${fullModel(product)}`}
       >
         <ProductImage src={product.image} kind={product.imageKind} />
         <StatusBadge status={product.status} />
@@ -36,7 +38,8 @@ export function ProductCard({ product }: { product: Product }) {
           {product.conditionNote && (
             <p className="condition-grade">{product.conditionNote}</p>
           )}
-          <h3>{product.name}</h3>
+          <h3>{displayModel(product)}</h3>
+            <HeadphoneBadge product={product}  />
         </div>
         <ProductPrice product={product} className="product-price" />
         <div className="product-meta">
@@ -46,7 +49,7 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
         <a
           href={href}
-          aria-label={`Ver detalles de ${product.name}`}
+          aria-label={`Ver detalles de ${fullModel(product)}`}
           className="btn btn-secondary product-details-btn"
         >
           Ver detalles

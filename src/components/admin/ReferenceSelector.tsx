@@ -27,7 +27,7 @@ export function ReferenceSelector({ form, errors, onChange }: {
   const selectModel = (selected: LibraryModel) => {
     const selectedColor = selected.colors.find((item) => item.name === form.color) || selected.colors[0]!
     onChange({
-      name: selected.name, deviceType: "iphone", color: selectedColor.name, referenceVariantId: `${selected.id}/${selectedColor.id}`,
+      name: selected.name, headphoneOrigin: null, deviceType: "iphone", color: selectedColor.name, referenceVariantId: `${selected.id}/${selectedColor.id}`,
       storage: selected.storage.includes(form.storage) ? form.storage : selected.storage[0]!,
       ...(isAirPods ? { battery: "", screenCondition: "", cameraStatus: "", unlockStatus: commercialConfig.policies.unlockedStatusLabel, biometric: "Face ID", techInfoVerified: false } : {}),
     })
@@ -44,7 +44,7 @@ export function ReferenceSelector({ form, errors, onChange }: {
               if (selectedAirPods) {
                 const chargingCase = selectedAirPods.cases[0] || ""
                 onChange({
-                  name: selectedAirPods.name, deviceType: "airpods", color: "Blanco", storage: chargingCase,
+                  name: selectedAirPods.name, headphoneOrigin: null, deviceType: "airpods", color: "Blanco", storage: chargingCase,
                   referenceVariantId: selectedAirPods.variants?.find((item) => item.chargingCase === chargingCase)?.id ?? null,
                   battery: "", screenCondition: "No aplica", cameraStatus: "", unlockStatus: "No aplica", biometric: "No aplica",
                   techInfoVerified: false,
@@ -63,6 +63,16 @@ export function ReferenceSelector({ form, errors, onChange }: {
               </optgroup>}
             </select>
         </Field>
+        {isAirPods && <Field label="Tipo de audífonos" required error={errors.headphoneOrigin}>
+          <select required value={form.headphoneOrigin ?? ""} onChange={event => {
+            const value = event.target.value
+            onChange({ headphoneOrigin: value === "original" || value === "replica" ? value : null })
+          }}>
+            <option value="">Selecciona el tipo</option>
+            <option value="original">Original Apple</option>
+            <option value="replica">Réplica 1:1 · No original de Apple</option>
+          </select>
+        </Field>}
         <Field label="Color" required error={errors.color}>
           <select required disabled={!model} value={isAirPods ? "Blanco" : color?.id || ""} onChange={(event) => {
             const selected = model?.colors.find((item) => item.id === event.target.value)

@@ -1,3 +1,4 @@
+import { fullModel } from "@/utils/headphones"
 import { PhotoManager } from "@/components/PhotoManager"
 import { createPortal } from "react-dom"
 import { ProductImage } from "@/components/ProductImage"
@@ -98,12 +99,13 @@ export function ProductsAdmin({
     setForm((current) => ({ ...current, ...patch }))
     setErrors((current) => {
       const next = { ...current }
-      for (const key of ["name", "color", "storage", "referenceVariantId", "form"] as const) delete next[key]
+      for (const key of ["name", "color", "storage", "referenceVariantId", "headphoneOrigin", "form"] as const) delete next[key]
       return next
     })
   }
   const validateForm = (publish: boolean) => {
     const nextErrors: ProductFormErrors = {}
+    if (isAirPods && !form.headphoneOrigin) nextErrors.headphoneOrigin = "Selecciona el tipo de audífonos"
     if (!form.name.trim()) nextErrors.name = "El modelo es obligatorio"
     if (!form.storage.trim())
       nextErrors.storage = "Selecciona el almacenamiento"
@@ -180,6 +182,7 @@ export function ProductsAdmin({
       id:
         form.id.trim() || `VC-${String(products.length + 1).padStart(3, "0")}`,
       name: form.name.trim(),
+      headphoneOrigin: isAirPods ? form.headphoneOrigin : null,
       storage: form.storage,
       color: form.color.trim(),
       referenceVariantId: form.referenceVariantId,
@@ -331,7 +334,7 @@ export function ProductsAdmin({
             <tbody>
               {products
                 .filter((p) =>
-                  `${p.id} ${p.name} ${p.color}`
+                  `${p.id} ${fullModel(p)} ${p.color}`
                     .toLowerCase()
                     .includes(query.toLowerCase()),
                 )
@@ -341,7 +344,7 @@ export function ProductsAdmin({
                       <div className="table-product">
                         <ProductImage src={p.image} kind={p.imageKind} />
                         <div>
-                          <strong>{p.name}</strong>
+                          <strong>{fullModel(p)}</strong>
                           <span>
                             {p.id} · {p.color}
                           </span>
@@ -375,14 +378,14 @@ export function ProductsAdmin({
                         <button
                           title="Editar"
                           onClick={() => handleOpenEdit(p)}
-                          aria-label={`Editar ${p.name}`}
+                          aria-label={`Editar ${fullModel(p)}`}
                         >
                           <Icon name="edit" size={17} />
                         </button>
                         <button
                           title="Archivar"
                           onClick={() => remove(p.id)}
-                          aria-label={`Archivar ${p.name}`}
+                          aria-label={`Archivar ${fullModel(p)}`}
                         >
                           <Icon name="trash" size={17} />
                         </button>

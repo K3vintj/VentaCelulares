@@ -1,3 +1,4 @@
+import { fullModel } from "../src/utils/headphones.ts"
 import { productIdAtPath, productPath, productPathPrefix, storeIdentity, storeOrigin, storePages, storePaths } from "../src/config/store-pages.ts"
 import type { Product } from "../src/types/models.ts"
 
@@ -60,7 +61,7 @@ async function serveSitemap(path: string, fetchApi: FetchApi) {
 
 function renderProduct(shell: string, product: Product) {
   const canonical = storeOrigin + productPath(product.id)
-  const name = `${product.name} ${product.storage}`.trim()
+  const name = `${fullModel(product)} ${product.storage}`.trim()
   const title = `${name} ${product.condition} | ${storeIdentity.name}`
   const description = `${name} en color ${product.color}, condición ${product.condition}. Consulta el precio y coordina entrega en Coatzacoalcos o envío dentro de México.`
   const price = product.salePrice ?? product.price
@@ -71,7 +72,7 @@ function renderProduct(shell: string, product: Product) {
     "@context": "https://schema.org",
     "@type": "Product",
     name,
-    description: product.description || description,
+    description: product.deviceType === "airpods" ? description : product.description || description,
     image,
     sku: product.id,
     color: product.color,
@@ -97,7 +98,7 @@ function renderProduct(shell: string, product: Product) {
   ]
   const content = `<main class="detail"><div class="breadcrumb"><a href="${storePaths.catalog}">Catálogo</a></div>
     <section class="detail-layout">
-      ${image ? `<div class="main-photo"><div class="product-media${product.imageKind === "reference" ? " is-reference" : ""}"><img src="${escapeHtml(image)}" alt="${escapeHtml(product.name)}"></div></div>` : ""}
+      ${image ? `<div class="main-photo"><div class="product-media${product.imageKind === "reference" ? " is-reference" : ""}"><img src="${escapeHtml(image)}" alt="${escapeHtml(fullModel(product))}"></div></div>` : ""}
       <div class="detail-copy">
         <div class="detail-title"><h1>${escapeHtml(name)}</h1><p>${escapeHtml(product.condition)} · ${escapeHtml(product.color)} · ${escapeHtml(product.status)}</p>
           <div class="product-price-display"><strong>${currency.format(price)} <small>MXN</small></strong></div>

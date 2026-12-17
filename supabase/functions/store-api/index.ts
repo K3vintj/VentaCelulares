@@ -93,6 +93,9 @@ function formatProduct(product: Row) {
     biometric: product.biometric === "FACE_ID" ? "Face ID" : product.biometric === "TOUCH_ID" ? "Touch ID" : "No aplica",
     image: photos[0]?.url ?? "/favicon.svg", imageKind: photos[0]?.kind ?? "unit" }
 }
+const parseOrigin = (input: unknown) => z.object({
+  headphoneOrigin: z.enum(["original","replica"]).nullish(),
+}).parse(input).headphoneOrigin ?? null
 const identifier = z.string().min(1).max(80)
 const credentials = z.object({ email: z.email().trim().toLowerCase(), password: z.string().min(1).max(256) })
 const pagination = {
@@ -218,9 +221,10 @@ async function handle(request: Request) {
       return json(await rpc("admin.reserve", { ...input, requestKey: z.uuid().parse(request.headers.get("Idempotency-Key")) }), 201)
     }
     case "POST /api/admin/products": {
-      const product = productSchema.parse(await body(request))
+      const input = await body(request)
+      const product = productSchema.parse(input)
       requireValue(!product.isPublished || product.referenceVariantId, 400, "Selecciona una imagen de biblioteca o guarda el borrador para agregar fotografías")
-      const result = await rpc("admin.product.create", { product })
+      const result = await databaseCall("vc_save_product", { payload: product, target_id: null, origin_kind: parseOrigin(input), actor })
       return json({ product: formatProduct(result.product) }, 201)
     }
     case "GET /api/admin/orders": return json(await rpc("admin.orders", ordersQuery.parse(query)))
@@ -271,7 +275,7 @@ async function handle(request: Request) {
       if (input && typeof input === "object" && !("referenceVariantId" in input)) {
         input.referenceVariantId = (await rpc("admin.product", { id })).product.referenceVariantId
       }
-      const result = await rpc("admin.product.update", { id, product: productSchema.parse(input) })
+      const result = await databaseCall("vc_save_product", { payload: productSchema.parse(input), target_id: id, origin_kind: parseOrigin(input), actor })
       return json({ product: formatProduct(result.product) })
     }
     if (!section && method === "DELETE") return json(await rpc("admin.product.archive", { id }))

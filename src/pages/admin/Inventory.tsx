@@ -1,3 +1,4 @@
+import { fullModel } from "@/utils/headphones"
 import { catalogOrder } from "@/utils/availability"
 import { Button, Icon, PageTitle, StatusBadge } from "@/components/ui"
 import { ReservationDialog } from "@/components/admin/ReservationDialog"
@@ -99,7 +100,7 @@ export function Inventory({
             <tbody>
               {products
                 .filter((p) =>
-                  `${p.id} ${p.name}`
+                  `${p.id} ${fullModel(p)}`
                     .toLowerCase()
                     .includes(query.toLowerCase()),
                 )
@@ -110,7 +111,7 @@ export function Inventory({
                       <div className="table-product">
                         <ProductImage src={p.image} kind={p.imageKind} />
                         <strong>
-                          {p.name} · {p.storage}
+                          {fullModel(p)} · {p.storage}
                         </strong>
                       </div>
                     </td>

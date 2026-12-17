@@ -34,6 +34,7 @@ export type Product = {
   id: string
   dbId?: string
   name: string
+  headphoneOrigin?: "original" | "replica" | null
   deviceType?: DeviceType
   storage: string
   color: string

@@ -9,6 +9,7 @@ import { AdminLogin } from "@/pages/admin/AdminLogin"
 import { AdminShell } from "@/pages/admin/AdminShell"
 import { AuditPage } from "@/pages/admin/AuditPage"
 import { ConfigPage } from "@/pages/admin/ConfigPage"
+import { Finance } from "@/pages/admin/Finance"
 import { Dashboard } from "@/pages/admin/Dashboard"
 import { DiscountsAdmin } from "@/pages/admin/DiscountsAdmin"
 import { Inventory } from "@/pages/admin/Inventory"
@@ -236,7 +237,8 @@ export default function App() {
         onLogout={() => void logout()}
       >
         {error && loadState}
-        {adminView === "dashboard" && <Dashboard />}
+        {adminView === "dashboard" && <Dashboard openFinance={() => setAdminView("finance")} />}
+        {adminView === "finance" && <Finance onChanged={refresh} />}
         {adminView === "audit" && <AuditPage />}
         {adminView === "products" && (
           <>

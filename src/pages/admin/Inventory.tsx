@@ -1,3 +1,4 @@
+import { catalogOrder } from "@/utils/availability"
 import { Button, Icon, PageTitle, StatusBadge } from "@/components/ui"
 import { ReservationDialog } from "@/components/admin/ReservationDialog"
 import { api } from "@/services/api"
@@ -102,6 +103,7 @@ export function Inventory({
                     .toLowerCase()
                     .includes(query.toLowerCase()),
                 )
+                .sort(catalogOrder("Recientes"))
                 .map((p) => (
                   <tr key={p.id}>
                     <td>

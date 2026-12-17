@@ -1,5 +1,5 @@
 import type { InstagramFeedResponse } from "@/types/instagram"
-import type { Admin, AirPodsModel, AuditQuery, AuditResponse, BusinessConfig, DashboardData, Delivery, LibraryModel, Order, OrderConfirmation, Product, ReservationInput, Sale, Status, } from "@/types/models"
+import type { FinancialSale, SaleChange, Admin, AirPodsModel, AuditQuery, AuditResponse, BusinessConfig, DashboardData, Delivery, LibraryModel, Order, OrderConfirmation, Product, ReservationInput, Status, } from "@/types/models"
 
 const base = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "")
 export class ApiError extends Error {
@@ -141,8 +141,11 @@ export const api = {
     request(`/admin/orders/${id}`, json("PATCH", { status })),
   saveDelivery: (id: string, delivery: Omit<Delivery, "id">) =>
     request(`/admin/orders/${id}/delivery`, json("PUT", delivery)),
-  sales: () => request<{ sales: Sale[] }>("/admin/sales"),
+  sales: () => request<{ sales: FinancialSale[] }>("/admin/sales"),
+  finance: () => request<{ sales: FinancialSale[] }>("/admin/finance"),
+  adjustSale: (body: SaleChange) => request("/admin/finance", json("PATCH", body)),
   createSale: (body: {
+    unitCost?: number | null
     productId: string
     orderId?: string
     finalPrice: number

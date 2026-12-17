@@ -51,7 +51,7 @@ export function GallerySettings() {
     <section className="settings-card">
       <header className="settings-card-heading">
         <h2>Referencias de clientes</h2>
-        <p>Estas fotos se muestran al final del catálogo. Usa solo fotos autorizadas y oculta teléfonos, direcciones y datos de pago antes de subirlas.</p>
+        <p>Estas fotos se muestran al final de cada ficha de iPhone. Usa solo fotos autorizadas y oculta teléfonos, direcciones y datos de pago antes de subirlas.</p>
       </header>
       <State loading={loading} error={error} retry={reload} />
       {message && <p role="status">{message}</p>}
@@ -63,7 +63,7 @@ export function GallerySettings() {
               <div key={item.id} className="grid gap-2">
                 <img src={item.url} alt={`Referencia ${i + 1}`} className="aspect-square w-full rounded-xl bg-black object-contain" />
                 <Button variant="secondary" disabled={busy || loading} aria-label={`Retirar referencia ${i + 1}`} onClick={() => {
-                  if (!window.confirm("¿Retirar esta foto del catálogo y eliminarla de la galería?")) return
+                  if (!window.confirm("¿Retirar esta foto de todas las fichas de iPhone y eliminarla de la galería?")) return
                   void run(async () => {
                     await api.removeReference(item.id)
                     setMessage("Referencia retirada.")

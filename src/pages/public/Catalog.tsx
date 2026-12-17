@@ -1,6 +1,5 @@
 import { CatalogGridSkeleton } from "@/components/skeletons/CatalogGridSkeleton"
 import { CatalogFilters } from "@/components/store/CatalogFilters"
-import { CustomerGallery } from "@/components/store/CustomerGallery"
 import { ProductCard } from "@/components/store/ProductCard"
 import { StoreFooter } from "@/components/store/StoreFooter"
 import { StoreHeader } from "@/components/store/StoreHeader"
@@ -185,7 +184,6 @@ export function Catalog({
           <p>Prueba con otro modelo o elimina los filtros.</p>
         </div>
       )}
-      <CustomerGallery />
       <StoreFooter
         onOpenNotices={onOpenNotices}
         onOpenContact={onOpenContact}

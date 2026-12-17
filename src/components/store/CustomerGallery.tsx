@@ -12,15 +12,17 @@ export function CustomerGallery() {
   const move = (step: number) => setIndex((i) => (i + step + photos.length) % photos.length)
 
   return (
-    <section aria-labelledby="gallery-title" className="mx-[var(--catalog-gutter)] border-t border-[var(--line)] pt-10 pb-16">
-      <span className="eyebrow">Referencias</span>
-      <h2 id="gallery-title" className="mt-3 mb-6 text-3xl font-medium tracking-tight sm:text-4xl">Nuestros clientes</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+    <section aria-labelledby="gallery-title" className={`mx-auto max-w-[1400px] border-t border-[var(--line)] px-[clamp(20px,4vw,56px)] py-10 ${photos.length === 1 ? "flex items-center justify-between gap-4" : ""}`}>
+      <div>
+        <span className="eyebrow">Referencias</span>
+        <h2 id="gallery-title" className="mt-3 text-2xl font-medium tracking-tight sm:text-3xl">Nuestros clientes</h2>
+      </div>
+      <div className={photos.length === 1 ? "grid w-28 shrink-0 sm:w-44" : "mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4"}>
         {photos.map((photo, i) => (
           <button key={photo.id} type="button" aria-label={`Ampliar referencia ${i + 1}`}
             className="group relative aspect-square overflow-hidden rounded-2xl border border-[var(--line)] bg-black hover:border-[var(--gold)]"
             onClick={() => { setIndex(i); dialog.current?.showModal() }}>
-            <img src={photo.url} loading="lazy" alt="" className="size-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105" />
+            <img src={photo.url} loading="lazy" alt="" className="size-full object-contain motion-safe:transition-transform motion-safe:group-hover:scale-105" />
             <span className="absolute right-3 bottom-3 grid size-9 place-items-center rounded-full bg-black/75 text-[var(--gold)]"><Icon name="arrow" size={16} /></span>
           </button>
         ))}

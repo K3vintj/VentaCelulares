@@ -17,7 +17,7 @@
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--navbar-height) + 12px);
   }
-  body { min-width: 320px; min-height: 100vh; background: var(--background); }
+  body { min-height: 100vh; background: var(--background); }
   /* Quitar outline por defecto solo si hay :focus-visible equivalente */
   button:focus:not(:focus-visible),
   input:focus:not(:focus-visible),
@@ -786,6 +786,40 @@ h1 em,.section-heading h2 em { color: var(--gold-soft); font-style:normal; }
 }
 .select-wrap select { color: var(--text-primary); background: transparent; font-size: 11px; }
 .select-wrap option,select option { background: var(--graphite); }
+.catalog-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px var(--catalog-gutter) 0;
+}
+.catalog-controls .category-switch button { min-height: 44px; }
+.catalog-controls .filter-strip {
+  width: auto;
+  padding: 0;
+  gap: 8px;
+  justify-content: flex-end;
+}
+@media (min-width: 761px) {
+  .catalog-controls .filter-control-divider,
+  .catalog-controls .is-default .filter-control-value,
+  .catalog-controls .is-active .filter-control-label,
+  .catalog-controls .filter-active-meta { display: none; }
+  .catalog-controls .filter-control-menu { left: auto; right: 0; }
+  .catalog-controls .filter-control-label,
+  .catalog-controls .filter-control-value,
+  .catalog-controls .filter-clear {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+}
+@media (max-width: 1020px) {
+  .catalog-controls { flex-direction: column; align-items: stretch; margin-top: 12px; }
+  .catalog-controls .filter-strip { justify-content: flex-start; }
+  .catalog-controls .filter-control-menu { left: 0; right: auto; }
+}
 .filter-strip {
   display: flex;
   flex-wrap: wrap;
@@ -981,7 +1015,7 @@ h1 em,.section-heading h2 em { color: var(--gold-soft); font-style:normal; }
   to { opacity: 1; transform: none; }
 }
 .catalog .product-grid {
-  padding: 32px var(--catalog-gutter) 90px;
+  padding: 22px var(--catalog-gutter) 90px;
 }
 .product-grid {
   padding: 32px clamp(20px, 5vw, 76px) 90px;
@@ -3114,14 +3148,21 @@ td strong { color: var(--table-row-strong); font-weight: var(--font-weight-mediu
   .footer-legal-list { flex-direction: column; gap: 12px; }
 }
 
-@media (max-width: 360px) {
-  .catalog-tools {
-    flex-wrap: wrap;
+@media (max-width: 760px) {
+  .catalog-controls .category-switch {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .catalog-filters-toggle {
-    width: 100%;
-    justify-content: center;
-  }
+  .catalog-controls .category-switch button { padding-inline: 4px; }
+  .catalog-controls .filter-control-trigger { min-height: 46px; gap: 6px; }
+  .catalog-controls .filter-control-label { font-size: 11px; letter-spacing: .02em; }
+  .catalog-controls .filter-control-value { font-size: 13px; }
+  .catalog-controls .filter-strip-actions { flex-wrap: wrap; gap: 6px; }
+  .catalog-tools .search-box input { font-size: 16px; }
+}
+@media (max-width: 400px) {
+  .catalog-tools .catalog-filters-toggle-label { display: none; }
+  .catalog-tools .search-box { padding-inline: 10px; gap: 6px; }
 }
 
 /* Skeleton screens — tokens dark / gold, shimmer suave */

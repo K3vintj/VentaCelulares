@@ -8,7 +8,9 @@ import { Button, Icon } from "@/components/ui"
 import type { DeviceCondition, Product } from "@/types/models"
 import { getConditionLabel, normalizeCondition } from "@/utils/products"
 import { catalogOrder } from "@/utils/availability"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+
+const compactQuery = "(max-width: 1020px)"
 
 export function Catalog({
   products,
@@ -32,8 +34,22 @@ export function Catalog({
     useState<"Todos" | DeviceCondition>("Todos")
   const [sort, setSort] = useState("Recientes")
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [compact, setCompact] = useState(
+    () => window.matchMedia(compactQuery).matches,
+  )
+  useEffect(() => {
+    const media = window.matchMedia(compactQuery)
+    const update = () => {
+      setCompact(media.matches)
+      setFiltersOpen(false)
+    }
+    media.addEventListener("change", update)
+    return () => media.removeEventListener("change", update)
+  }, [])
   const activeFilterCount =
-    (category !== "Todos" ? 1 : 0) + (status !== "Todos" ? 1 : 0) + (conditionFilter !== "Todos" ? 1 : 0)
+    (category !== "Todos" ? 1 : 0) +
+    (status !== "Todos" ? 1 : 0) +
+    (conditionFilter !== "Todos" ? 1 : 0)
   const publishedProducts = useMemo(
     () => products.filter((p) => p.isPublished && !p.isArchived),
     [products],
@@ -41,7 +57,8 @@ export function Catalog({
   const filtered = useMemo(() => {
     const result = publishedProducts.filter(
       (p) =>
-        (category === "Todos" || category.toLowerCase() === (p.deviceType ?? "iphone")) &&
+        (category === "Todos" ||
+          category.toLowerCase() === (p.deviceType ?? "iphone")) &&
         (status === "Todos" || p.status === status) &&
         (conditionFilter === "Todos" ||
           normalizeCondition(p.condition) === conditionFilter) &&
@@ -61,7 +78,10 @@ export function Catalog({
   const isCatalogEmpty =
     !loading && !hasCatalogError && !publishedProducts.length
   const isFilterEmpty =
-    !loading && !hasCatalogError && publishedProducts.length > 0 && !filtered.length
+    !loading &&
+    !hasCatalogError &&
+    publishedProducts.length > 0 &&
+    !filtered.length
   return (
     <main id="main-content" tabIndex={-1} className="catalog page-enter">
       <StoreHeader
@@ -94,55 +114,73 @@ export function Catalog({
           <span className="sr-only">Buscar equipos</span>
           <input
             type="search"
-            placeholder="Buscar por modelo, color, capacidad o estuche"
+            placeholder={
+              compact
+                ? "Buscar equipos"
+                : "Buscar por modelo, color, capacidad o estuche"
+            }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Buscar por modelo, color, capacidad o estuche"
             disabled={loading || hasCatalogError || isCatalogEmpty}
           />
         </label>
-        <Button
-          variant="secondary"
-          className={`catalog-filters-toggle${filtersOpen ? " is-open" : ""}${
-            activeFilterCount > 0 ? " has-active" : ""
-          }`}
-          onClick={() => setFiltersOpen(!filtersOpen)}
-          aria-expanded={filtersOpen}
-          aria-controls="catalog-filter-strip"
-          aria-label={
-            activeFilterCount > 0
-              ? `Filtros, ${activeFilterCount} activos`
-              : "Filtros"
-          }
-          disabled={loading || hasCatalogError || isCatalogEmpty}
-        >
-          <Icon name="sliders" size={18} />
-          <span className="catalog-filters-toggle-label">Filtros</span>
-          {activeFilterCount > 0 && (
-            <span className="filter-count">{activeFilterCount}</span>
-          )}
-        </Button>
+        {compact && (
+          <Button
+            variant="secondary"
+            className={`catalog-filters-toggle${filtersOpen ? " is-open" : ""}${
+              activeFilterCount > 0 ? " has-active" : ""
+            }`}
+            onClick={() => setFiltersOpen(!filtersOpen)}
+            aria-expanded={filtersOpen}
+            aria-controls="catalog-filter-strip"
+            aria-label={
+              activeFilterCount > 0
+                ? `Filtros, ${activeFilterCount} activos`
+                : "Filtros"
+            }
+            disabled={loading || hasCatalogError || isCatalogEmpty}
+          >
+            <Icon name="sliders" size={18} />
+            <span className="catalog-filters-toggle-label">Filtros</span>
+            {activeFilterCount > 0 && (
+              <span className="filter-count">{activeFilterCount}</span>
+            )}
+          </Button>
+        )}
       </section>
-      <div className="category-switch" role="group" aria-label="Categoría">
-        {["Todos", "iPhone", "AirPods"].map(name => <button key={name} type="button"
-          aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
+      <div className="catalog-controls">
+        <div className="category-switch" role="group" aria-label="Categoría">
+          {["Todos", "iPhone", "AirPods"].map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={category === name}
+              onClick={() => setCategory(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <CatalogFilters
+          open={!compact || filtersOpen}
+          status={status}
+          conditionFilter={conditionFilter}
+          sort={sort}
+          activeFilterCount={activeFilterCount}
+          onStatusChange={setStatus}
+          onConditionChange={setConditionFilter}
+          onSortChange={setSort}
+          onClearFilters={handleClearFilters}
+        />
       </div>
-      <CatalogFilters
-        open={filtersOpen}
-        status={status}
-        conditionFilter={conditionFilter}
-        sort={sort}
-        activeFilterCount={activeFilterCount}
-        onStatusChange={setStatus}
-        onConditionChange={setConditionFilter}
-        onSortChange={setSort}
-        onClearFilters={handleClearFilters}
-      />
       <p className="sr-only filter-results-live" aria-live="polite">
         {loading
           ? "Cargando equipos"
           : `${filtered.length} ${
-              filtered.length === 1 ? "equipo encontrado" : "equipos encontrados"
+              filtered.length === 1
+                ? "equipo encontrado"
+                : "equipos encontrados"
             }`}
       </p>
       {loading ? (
@@ -153,10 +191,7 @@ export function Catalog({
       ) : (
         <section className="product-grid">
           {filtered.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-            />
+            <ProductCard key={product.id} product={product} />
           ))}
         </section>
       )}
@@ -169,7 +204,10 @@ export function Catalog({
               "Revisa la conexión con el servidor e intenta de nuevo."}
           </p>
           {onRetry && (
-            <Button onClick={onRetry} aria-label="Reintentar carga del catálogo">
+            <Button
+              onClick={onRetry}
+              aria-label="Reintentar carga del catálogo"
+            >
               Reintentar
             </Button>
           )}

@@ -44,6 +44,8 @@ test("anonymous requests cannot read or mutate administrative data and cross-sit
       assert.equal(response.headers.get("cache-control"), "no-store");
     }
     const headers = { "X-Requested-With": "VentaCelulares", "Content-Type": "application/json" };
+    assert.equal((await fetch(`${base}/api/admin/gallery`, { method: "POST", headers: { ...headers, "Content-Type": "image/jpeg" } })).status, 401);
+    assert.equal((await fetch(`${base}/api/admin/gallery/photo.jpg`, { method: "DELETE", headers })).status, 401);
     assert.equal((await fetch(`${base}/api/admin/products`, { method: "POST", headers, body: "{}" })).status, 401);
     assert.equal((await fetch(`${base}/api/admin/products/VC-TEST/discount`, { method: "PATCH", headers, body: "{}" })).status, 401);
     assert.equal((await fetch(`${base}/api/admin/reservations`, { method: "POST", headers, body: "{}" })).status, 401);

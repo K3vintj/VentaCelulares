@@ -108,6 +108,14 @@ export default function App() {
     void refresh()
   }, [refresh])
   useEffect(() => {
+    if (view !== "detail" && view !== "catalog") return
+    const onReturn = () => {
+      if (document.visibilityState === "visible") void refresh()
+    }
+    document.addEventListener("visibilitychange", onReturn)
+    return () => document.removeEventListener("visibilitychange", onReturn)
+  }, [view, refresh])
+  useEffect(() => {
     let live = true
     api
       .me()
@@ -292,7 +300,9 @@ export default function App() {
     return withA11yShell(
       `checkout-${selected.id}`,
       <Checkout
+        key={selected.id}
         product={selected}
+        onInventoryChange={refresh}
         onBack={() => navigate(productPath(selected.id), { replace: true })}
         onComplete={(data) => {
           const key = crypto.randomUUID()

@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { z } from "zod";
+import { GalleryError } from "./catalog/customer-gallery.js";
 
 export class HttpError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -10,10 +11,10 @@ export function ensure(value: unknown, status: number, message: string): asserts
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof z.ZodError) {
     res.status(400).json({ error: "Revisa los datos enviados", fields: error.flatten().fieldErrors });
-  } else if (error instanceof HttpError) {
+  } else if (error instanceof HttpError || error instanceof GalleryError) {
     res.status(error.status).json({ error: error.message });
   } else if (error?.type === "entity.too.large") {
-    res.status(413).json({ error: "El archivo supera el límite de 5 MB" });
+    res.status(413).json({ error: "El archivo supera el tamaño permitido" });
   } else if (error instanceof SyntaxError && "body" in error) {
     res.status(400).json({ error: "JSON inválido" });
   } else if (error?.sqlState === "23505" || error?.sqlState === "23503") {

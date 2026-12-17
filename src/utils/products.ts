@@ -1,8 +1,7 @@
 import { commercialConfig } from "@/config/commercial"
 import type { DeviceCondition, Product } from "@/types/models"
 
-export const effectivePrice = (product: Pick<Product, "price" | "salePrice">) =>
-  product.salePrice ?? product.price
+export { effectivePrice } from "./availability"
 
 export const createProductDefaults =
   (): Omit<Product, "id" | "name" | "storage" | "color" | "battery" | "price" | "status" | "condition" | "image" | "description"> => ({

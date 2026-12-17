@@ -68,12 +68,29 @@ const productBody = (p: Product) => ({
         : "NO_APLICA",
 })
 export const api = {
+  gallery: () => request<{ photos: { id: string; url: string }[]; limit: number }>("/gallery"),
+  addReference: (photo: Blob) => request<{ id: string }>("/admin/gallery", {
+    method: "POST", headers: { "Content-Type": photo.type }, body: photo,
+  }),
+  removeReference: (id: string) => request(`/admin/gallery/${encodeURIComponent(id)}`, json("DELETE")),
   productLibrary: () => request<{ models: LibraryModel[]; airPods?: AirPodsModel[] }>("/product-library"),
   reserveProduct: (body: ReservationInput, key: string) => request<{ order: Order }>("/admin/reservations", {
     ...json("POST", body), headers: { "Idempotency-Key": key },
   }),
-  products: (admin = false) =>
-    request<{ products: Product[] }>(admin ? "/admin/products" : "/products"),
+  products: async (admin = false) => {
+    if (admin) return request<{ products: Product[] }>("/admin/products")
+    type Page = { products: Product[]; total: number }
+    const { products, total } = await request<Page>("/products")
+    // An older available unit can be on a later page after many sales.
+    if (products.length >= total || !products.length) return { products }
+    const items = new Map(products.map((p) => [p.id, p]))
+    for (let page = 2; page <= Math.ceil(total / products.length); page++) {
+      const next = await request<Page>(`/products?page=${page}&limit=${products.length}`)
+      if (!next.products.length) break
+      for (const product of next.products) items.set(product.id, product)
+    }
+    return { products: Array.from(items.values()) }
+  },
   product: (id: string) => request<{ product: Product }>(`/products/${encodeURIComponent(id)}`),
   login: (email: string, password: string) =>
     request<{ admin: Admin }>("/auth/login", json("POST", { email, password })),

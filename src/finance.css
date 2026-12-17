@@ -1,5 +1,4 @@
 .category-switch { display:flex; flex-wrap:wrap; gap:6px; }
-.catalog .category-switch { margin:18px 0; }
 .category-switch button {
   padding:9px 17px; border:1px solid var(--line); border-radius:999px;
   font-size:13px; font-weight:600; color:var(--text-secondary);

@@ -6,6 +6,6 @@
     "@electric-sql/pglite": "0.5.17",
     "deno": "2.9.6",
     "esbuild": "0.28.2",
-    "wrangler": "4.165.0"
+    "wrangler": "4.176.2"
   }
 }

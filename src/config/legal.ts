@@ -41,7 +41,7 @@ export const legalContent = {
         id: "servicios",
         title: "Servicios que hacen posible la atención",
         paragraphs: [
-          "El alojamiento de la página se realiza en Render y el almacenamiento de solicitudes y fotografías en Supabase. Estos proveedores pueden tratar información técnica y alojar datos fuera de México para prestar el servicio.",
+          "El alojamiento de la página se realiza en Cloudflare y el almacenamiento de solicitudes y fotografías en Supabase. Estos proveedores pueden tratar información técnica y alojar datos fuera de México para prestar el servicio.",
           "Las fuentes se cargan desde Google Fonts y algunas fotografías pueden provenir de Unsplash. Al descargarlas, tu navegador comunica a esos proveedores información técnica de la conexión, como la dirección IP.",
         ],
       },
@@ -90,7 +90,7 @@ export const legalContent = {
         title: "Servicios externos y su almacenamiento",
         paragraphs: [
           "La tienda no añade Google Analytics ni un píxel publicitario propio. Los contenidos incrustados de Google Maps, Instagram y TikTok se sirven desde servicios externos que pueden utilizar sus propias cookies y tecnologías de seguimiento; consulta sus políticas para conocer su funcionamiento.",
-          "El proveedor de alojamiento puede aplicar sus propias medidas técnicas de seguridad. Al abrir WhatsApp o una red social, las cookies de ese servicio se rigen por sus propias políticas.",
+          "Usamos Cloudflare Turnstile para prevenir envíos automatizados al iniciar sesión y enviar solicitudes. Cloudflare procesa datos técnicos como la dirección IP y señales del navegador. Al abrir WhatsApp o una red social, las cookies de ese servicio se rigen por sus propias políticas.",
           "Al abrir Contacto se cargan contenidos incrustados de Google Maps, Instagram y TikTok. Estos proveedores pueden utilizar cookies u otro almacenamiento conforme a sus propias políticas. Puedes controlar el contenido y las cookies de terceros desde la configuración de tu navegador.",
         ],
       },

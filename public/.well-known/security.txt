@@ -1,0 +1,4 @@
+Contact: mailto:seguridad@alexxzinostore.com
+Expires: 2027-11-15T00:00:00Z
+Preferred-Languages: es, en
+Canonical: https://alexxzinostore.com/.well-known/security.txt

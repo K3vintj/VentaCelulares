@@ -4,6 +4,7 @@ interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> }
   STORE_API_URL: string
   STORE_GATEWAY_SECRET: string
+  TURNSTILE_SECRET: string
 }
 
 export default {
@@ -36,6 +37,28 @@ async function fetchApi(request: Request, env: Env): Promise<Response> {
       request.headers.get("Origin") !== url.origin ||
       request.headers.get("X-Requested-With") !== "VentaCelulares"
     )) return fail(403, "Origen no permitido")
+    const path = url.pathname.replace(/\/$/, "")
+    const action = path === "/api/auth/login" ? "login" : path === "/api/orders" ? "order" : null
+    if (method === "POST" && action) {
+      const token = request.headers.get("X-Turnstile-Token")
+      if (!token || token.length > 2048) return fail(403, "Actualiza la página para verificar tu solicitud.")
+      const unavailable = () => fail(503, "Verificación no disponible. Intenta nuevamente.")
+      if (!env.TURNSTILE_SECRET) return unavailable()
+      try {
+        const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+          method: "POST",
+          body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token }),
+          signal: AbortSignal.timeout(6000),
+          redirect: "error",
+        })
+        if (!verification.ok) return unavailable()
+        const result = await verification.json() as { success: boolean; hostname: string; action: string }
+        if (result.success !== true || result.hostname !== url.hostname || result.action !== action)
+          return fail(403, "Verificación inválida o vencida. Intenta nuevamente.")
+      } catch {
+        return unavailable()
+      }
+    }
     try {
       const upstream = new URL(env.STORE_API_URL)
       if (upstream.protocol !== "https:" || !/^[a-z0-9]+\.supabase\.co$/.test(upstream.hostname) ||

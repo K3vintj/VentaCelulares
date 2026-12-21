@@ -1,3 +1,4 @@
+import { useTurnstile } from "@/components/Turnstile"
 import { Brand } from "@/components/store/FlowLayout"
 import { Field } from "@/components/ui"
 import { commercialConfig } from "@/config/commercial"
@@ -15,11 +16,12 @@ export function AdminLogin({
   onBack: () => void
 }) {
   const [show, setShow] = useState(false)
+  const challenge = useTurnstile("login")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (busy) return
+    if (busy || !challenge.ready) return
     const data = new FormData(event.currentTarget)
     setBusy(true)
     setError("")
@@ -29,10 +31,12 @@ export function AdminLogin({
           await api.login(
             String(data.get("email")),
             String(data.get("password")),
+            challenge.token,
           )
         ).admin,
       )
     } catch (e) {
+      challenge.reset()
       setError(errorMessage(e))
     } finally {
       setBusy(false)
@@ -71,6 +75,7 @@ export function AdminLogin({
               </button>
             </div>
           </Field>
+          {challenge.widget}
           {error && (
             <p className="form-banner-error" role="alert">
               {error}
@@ -79,7 +84,7 @@ export function AdminLogin({
           <button
             className="btn btn-primary wide"
             type="submit"
-            disabled={busy}
+            disabled={busy || !challenge.ready}
           >
             {busy ? "Verificando…" : "Iniciar sesión"}
           </button>

@@ -92,16 +92,16 @@ export const api = {
     return { products: Array.from(items.values()) }
   },
   product: (id: string) => request<{ product: Product }>(`/products/${encodeURIComponent(id)}`),
-  login: (email: string, password: string) =>
-    request<{ admin: Admin }>("/auth/login", json("POST", { email, password })),
+  login: (email: string, password: string, token: string) =>
+    request<{ admin: Admin }>("/auth/login", { ...json("POST", { email, password }), headers: { "X-Turnstile-Token": token } }),
   me: () => request<{ admin: Admin }>("/auth/me"),
   logout: () => request<{ ok: true }>("/auth/logout", json("POST")),
   changePassword: (currentPassword: string, newPassword: string) =>
     request("/auth/password", json("POST", { currentPassword, newPassword })),
-  createOrder: (body: unknown, key: string) =>
+  createOrder: (body: unknown, key: string, token: string) =>
     request<OrderConfirmation>("/orders", {
       ...json("POST", body),
-      headers: { "Idempotency-Key": key },
+      headers: { "Idempotency-Key": key, "X-Turnstile-Token": token },
     }),
   saveProduct: (p: Product, editing: boolean) =>
     request<{ product: Product }>(

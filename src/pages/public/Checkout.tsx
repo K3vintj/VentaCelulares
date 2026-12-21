@@ -1,3 +1,4 @@
+import { useTurnstile } from "@/components/Turnstile"
 import { HeadphoneBadge } from "@/components/store/HeadphoneBadge"
 import { displayModel, fullModel } from "@/utils/headphones"
 import type { Navigation } from "@/components/store/FlowLayout"
@@ -57,13 +58,14 @@ function CheckoutForm({
   onUnavailable: () => void
 }) {
   const [mode, setMode] = useState<"local" | "envio">("local")
+  const challenge = useTurnstile("order")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const attempt = useRef<{ key: string; body: string } | null>(null)
   const inFlight = useRef(false)
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (inFlight.current || !canRequest(product)) return
+    if (!challenge.ready || inFlight.current || !canRequest(product)) return
     const data = new FormData(event.currentTarget)
     const body = {
       productId: product.dbId || product.id,
@@ -82,8 +84,9 @@ function CheckoutForm({
     setBusy(true)
     setError("")
     try {
-      onComplete(await api.createOrder(body, attempt.current.key))
+      onComplete(await api.createOrder(body, attempt.current.key, challenge.token))
     } catch (e) {
+      challenge.reset()
       if (e instanceof ApiError && (e.status === 404 || e.status === 409)) {
         // A conflict can also refer to the idempotency key. Check the unit again.
         const current = await api.product(product.id).catch((failure) =>
@@ -199,12 +202,13 @@ function CheckoutForm({
             </label>
             <button className="text-link" type="button" onClick={navigation.onOpenNotices}>Consultar condiciones comerciales</button>
           </div>
+          {challenge.widget}
           {error && (
             <p role="alert" className="form-banner-error">
               {error}
             </p>
           )}
-          <button className="btn btn-gold wide" disabled={busy} type="submit">
+          <button className="btn btn-gold wide" disabled={busy || !challenge.ready} type="submit">
             {busy ? "Guardando solicitud…" : "Enviar solicitud"}
           </button>
         </form>

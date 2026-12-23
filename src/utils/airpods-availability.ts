@@ -31,8 +31,9 @@ export const clampInventoryQuantity = (value: number) => {
 }
 
 export const readProductQuantity = (
-  product: Pick<Product, "availableQuantity" | "quantity" | "stock">,
+  product: Pick<Product, "deviceType" | "availableQuantity" | "quantity" | "stock">,
 ) => {
+  if (!isAirPodsProduct(product)) return null
   for (const field of QUANTITY_FIELDS) {
     const value = product[field]
     if (typeof value === "number" && Number.isFinite(value))
@@ -41,12 +42,18 @@ export const readProductQuantity = (
   return null
 }
 
+type AirPodsOffer = Pick<Product,
+  "deviceType" | "name" | "storage" | "color" | "condition" | "headphoneOrigin" | "price" | "salePrice"
+>
+
 export const isSameAirPodsOffer = (
-  left: Pick<Product, "deviceType" | "name" | "storage" | "color" | "condition">,
-  right: Pick<Product, "deviceType" | "name" | "storage" | "color" | "condition">,
+  left: AirPodsOffer,
+  right: AirPodsOffer,
 ) =>
   isAirPodsProduct(left) &&
   isAirPodsProduct(right) &&
+  (left.headphoneOrigin ?? null) === (right.headphoneOrigin ?? null) &&
+  (left.salePrice ?? left.price) === (right.salePrice ?? right.price) &&
   normalizeKey(left.name) === normalizeKey(right.name) &&
   normalizeKey(left.storage) === normalizeKey(right.storage) &&
   normalizeKey(left.color) === normalizeKey(right.color) &&
@@ -56,16 +63,21 @@ export const countAvailableAirPodsOffer = (
   product: Product,
   catalog: readonly Product[],
 ) => {
-  const pool = catalog.some((item) => item.id === product.id)
-    ? catalog
-    : [...catalog, product]
-  return pool.filter(
-    (item) =>
+  if (!isAirPodsProduct(product)) return 0
+  // A detail request can be more recent than the catalog snapshot.
+  const units = new Map(catalog.map((item) => [item.id, item]))
+  units.set(product.id, product)
+  let count = 0
+  for (const item of units.values()) {
+    if (
       item.isPublished &&
       !item.isArchived &&
       item.status === "Disponible" &&
-      isSameAirPodsOffer(item, product),
-  ).length
+      isSameAirPodsOffer(item, product) &&
+      readProductQuantity(item) !== 0
+    ) count++
+  }
+  return count
 }
 
 export const formatAirPodsAvailabilityLabel = (quantity: number) => {

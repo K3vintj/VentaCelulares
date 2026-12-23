@@ -121,3 +121,37 @@ test("does not change iPhone availability handling", () => {
   })
   assert.equal(getAirPodsAvailability(iphone), null)
 })
+
+test("ignores quantity fields for iPhones and untyped products, even at zero stock", () => {
+  for (const deviceType of ["iphone", undefined]) {
+    for (const status of ["Disponible", "Reservado", "Vendido"]) {
+      for (const field of ["stock", "quantity", "availableQuantity"]) {
+        for (const value of [0, 1, 30]) {
+          const phone = airPods({ id: "IP-1", name: "iPhone 15", deviceType, status, [field]: value })
+          assert.equal(readProductQuantity(phone), null)
+          assert.equal(getAirPodsAvailability(phone, [phone, airPods()]), null)
+        }
+      }
+    }
+  }
+})
+
+test("counts only distinct, published, available units of the same offer", () => {
+  const unit = airPods({ headphoneOrigin: "original" })
+  const variants = [
+    { headphoneOrigin: "replica" }, { headphoneOrigin: null }, { salePrice: 899 },
+    { deviceType: "iphone" }, { deviceType: undefined }, { stock: 0 },
+    { isArchived: true }, { isPublished: false }, { status: "Reservado" },
+    { status: "Vendido" }, { condition: "usado" }, { color: "Negro" },
+  ].map((change, i) => ({ ...unit, id: "variant-" + i, ...change }))
+  const second = { ...unit, id: "AP-2" }
+  assert.equal(getAirPodsAvailability(unit, [unit, ...variants])?.quantity, 1)
+  assert.equal(getAirPodsAvailability(unit, [unit, second, second, ...variants])?.quantity, 2)
+})
+
+test("a current detail replaces the stale catalog entry for the same unit", () => {
+  const unit = airPods()
+  const stale = { ...unit, status: "Reservado" }
+  assert.equal(getAirPodsAvailability(unit, [stale])?.quantity, 1)
+  assert.equal(getAirPodsAvailability(stale, [unit])?.canRequest, false)
+})

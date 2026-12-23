@@ -1,11 +1,20 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { airPodsQuantity, createAirPodsBatch } from "../../src/utils/airpods-batch.ts"
+import { adminProductGroups, airPodsQuantity, createAirPodsBatch } from "../../src/utils/airpods-batch.ts"
 import { airPodsInventory, catalogOffers, getAirPodsAvailability } from "../../src/utils/airpods-availability.ts"
 
 const model = { deviceType: "airpods", name: "AirPods 3", color: "Blanco", storage: "Lightning",
   headphoneOrigin: "original", condition: "nuevo", id: "LOT", price: 1200, status: "Disponible", isPublished: true }
 const codes = Array.from({ length: 30 }, (_, i) => "LOT-" + String(i + 1).padStart(3, "0"))
+
+test("admin groups only matching AirPods batches and keeps individual codes in order", () => {
+  const units = codes.map(id => ({ ...model, id })).reverse()
+  units[0].status = "Reservado"
+  const groups = adminProductGroups([...units, { ...model, id: "LOT-031", salePrice: 900 },
+    { ...model, id: "OTHER-001" }, ...["LOT-032", "LOT-033"].map(id => ({ ...model, id, deviceType: "iphone" }))])
+  assert.deepEqual(groups.map(g => g.length), [30, 1, 1, 1, 1])
+  assert.deepEqual(groups[0].map(p => p.id), codes)
+})
 
 test("only the new AirPods form accepts quantities", async () => {
   for (const n of ["", "-1", "0", "1.5", "101", "abc"]) assert.equal(airPodsQuantity("airpods", false, n), null)

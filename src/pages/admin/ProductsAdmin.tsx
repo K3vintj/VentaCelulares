@@ -10,7 +10,7 @@ import type { Product } from "@/types/models"
 import type { ProductFormErrors, ProductFormValues } from "@/types/product-form"
 import { mxn } from "@/utils/format"
 import { buildEmptyProductForm, parseBatteryValue, productToForm } from "@/utils/product-form"
-import { airPodsQuantity, createAirPodsBatch } from "@/utils/airpods-batch"
+import { adminProductGroups, airPodsQuantity, createAirPodsBatch } from "@/utils/airpods-batch"
 import { saveProductWithPhotos } from "@/utils/save-product-with-photos"
 import { CONDITION_LABELS, createProductDefaults, DEVICE_CONDITIONS, normalizeCondition } from "@/utils/products"
 import { ProductPrice } from "@/components/store/ProductPrice"
@@ -324,6 +324,16 @@ export function ProductsAdmin({
       )
     }
   }
+  const unitActions = (p: Product) => (
+    <div className="table-actions">
+      <button title="Editar" onClick={() => handleOpenEdit(p)} aria-label={`Editar ${fullModel(p)} ${p.id}`}>
+        <Icon name="edit" size={17} />
+      </button>
+      <button title="Archivar" onClick={() => remove(p.id)} aria-label={`Archivar ${fullModel(p)} ${p.id}`}>
+        <Icon name="trash" size={17} />
+      </button>
+    </div>
+  )
   return (
     <div className="admin-content page-enter">
       <PageTitle
@@ -347,90 +357,54 @@ export function ProductsAdmin({
           />
         </label>
       </div>
-      <article className="table-card">
-        <div className="table-scroll">
-          <table className="product-table">
-            <thead>
-              <tr>
-                {[
-                  "Producto",
-                  "Capacidad / estuche",
-                  "Condición",
-                  "Garantía",
-                  "Precio",
-                  "Disponibilidad",
-                  "Publicación",
-                  "Acciones",
-                ].map((x) => (
-                  <th key={x}>{x}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {products
-                .filter((p) =>
-                  `${p.id} ${fullModel(p)} ${p.color}`
-                    .toLowerCase()
-                    .includes(query.toLowerCase()),
-                )
-                .map((p) => (
-                  <tr key={p.id}>
-                    <td>
-                      <div className="table-product">
-                        <ProductImage src={p.image} kind={p.imageKind} />
-                        <div>
-                          <strong>{fullModel(p)}</strong>
-                          <span>
-                            {p.id} · {p.color}
-                          </span>
-                        </div>
+      <article className="table-card product-list">
+        {adminProductGroups(products.filter((p) =>
+          `${p.id} ${fullModel(p)} ${p.color} ${p.storage}`.toLowerCase().includes(query.trim().toLowerCase())
+        )).map((units) => {
+          const p = units[0]
+          const grouped = units.length > 1
+          const available = units.filter(u => u.status === "Disponible").length
+          const published = units.filter(u => u.isPublished).length
+          return (
+            <section key={p.id} className="product-list-item">
+              <div className="product-overview">
+                <div className="table-product">
+                  <ProductImage src={p.image} kind={p.imageKind} />
+                  <div>
+                    <strong>{fullModel(p)}</strong>
+                    <small>{p.storage} · {p.color}</small>
+                    <small>{grouped ? "Lote " + p.id.slice(0, -4) : p.id}</small>
+                  </div>
+                </div>
+                <div>
+                  <ConditionBadge condition={normalizeCondition(p.condition)} />
+                  <small>{p.warrantyDays} días de garantía</small>
+                </div>
+                <ProductPrice product={p} />
+                <div>
+                  {grouped ? <strong>{available} de {units.length} disponibles</strong> : <StatusBadge status={p.status} />}
+                  <small>{grouped ? `${published} publicadas` : p.isPublished ? "Publicado" : "Borrador"}</small>
+                </div>
+                {!grouped && unitActions(p)}
+              </div>
+              {grouped && (
+                <details className="product-batch">
+                  <summary>Ver unidades ({units.length})</summary>
+                  <div className="product-batch-scroll">
+                    {units.map(unit => (
+                      <div className="product-unit" key={unit.id}>
+                        <strong>{unit.id}</strong>
+                        <StatusBadge status={unit.status} />
+                        <span>{unit.isPublished ? "Publicado" : "Borrador"}</span>
+                        {unitActions(unit)}
                       </div>
-                    </td>
-                    <td>{p.storage}</td>
-                    <td>
-                      <ConditionBadge
-                        condition={normalizeCondition(p.condition)}
-                      />
-                    </td>
-                    <td>{p.warrantyDays} días</td>
-                    <td>
-                      <ProductPrice product={p} />
-                    </td>
-                    <td>
-                      <StatusBadge status={p.status} />
-                    </td>
-                    <td>
-                      <span
-                        className={`publish-pill${
-                          p.isPublished ? " is-live" : ""
-                        }`}
-                      >
-                        {p.isPublished ? "Publicado" : "Borrador"}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="table-actions">
-                        <button
-                          title="Editar"
-                          onClick={() => handleOpenEdit(p)}
-                          aria-label={`Editar ${fullModel(p)}`}
-                        >
-                          <Icon name="edit" size={17} />
-                        </button>
-                        <button
-                          title="Archivar"
-                          onClick={() => remove(p.id)}
-                          aria-label={`Archivar ${fullModel(p)}`}
-                        >
-                          <Icon name="trash" size={17} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </section>
+          )
+        })}
       </article>
       {modal && createPortal(
         <div className="modal-backdrop" onMouseDown={handleCloseModal}>

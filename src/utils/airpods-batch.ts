@@ -1,5 +1,20 @@
 import type { Product } from "../types/models.ts"
 
+export function adminProductGroups(products: Product[]) {
+  const groups = new Map<string, Product[]>()
+  for (const p of products) {
+    const prefix = p.deviceType === "airpods" && p.id.match(/^(.+)-\d{3}$/)?.[1]
+    const key = prefix
+      ? JSON.stringify([prefix, p.name, p.storage, p.color, p.headphoneOrigin, p.condition,
+          p.conditionNote, p.warrantyDays, p.price, p.salePrice])
+      : p.id
+    const group = groups.get(key)
+    if (group) group.push(p)
+    else groups.set(key, [p])
+  }
+  return Array.from(groups.values(), units => units.sort((a, b) => a.id.localeCompare(b.id)))
+}
+
 export function airPodsQuantity(deviceType: Product["deviceType"], editing: boolean, input: string) {
   if (editing || deviceType !== "airpods") return 1
   const quantity = Number(input)

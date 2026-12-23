@@ -3,6 +3,7 @@
   "name": "ventacelulares",
   "main": "../cloudflare/worker.ts",
   "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["fetch_redirect_error"],
   "workers_dev": true,
   "routes": [
     { "pattern": "alexxzinostore.com", "custom_domain": true }

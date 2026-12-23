@@ -106,6 +106,15 @@ export const api = {
       ...json("POST", body),
       headers: { "Idempotency-Key": key, "X-Turnstile-Token": token },
     }),
+  manageAirPodsBatch: (units: Product[], price: number, salePrice: number | null, quantity?: number) => {
+    const available = units.filter(p => p.status === "Disponible")
+    const source = available[0] ?? units[0]
+    return request<{ changed: number }>("/admin/products/airpods-batch", json("PATCH", {
+      sku: source.id, available: available.map(p => p.id), expectedPrice: source.price,
+      expectedSalePrice: source.salePrice ?? null, operation: quantity ? "restock" : "pricing",
+      price, salePrice, quantity,
+    }))
+  },
   createAirPodsBatch: (product: Product, quantity: number) =>
     request<{ codes: string[] }>("/admin/products/airpods-batch",
       json("POST", { ...productBody(product), quantity })),

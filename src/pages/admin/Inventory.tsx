@@ -141,7 +141,8 @@ export function Inventory({
                 const first = units[0]
                 const grouped = units.length > 1
                 const available = units.filter(u => u.status === "Disponible")
-                const p = units.find(u => u.id === selection[first.id]) ?? available[0] ?? first
+                const tracked = units.filter(u => u.status !== "Disponible")
+                const p = tracked.find(u => u.id === selection[first.id]) ?? available[0] ?? first
                 return (
                   <tr key={first.id}>
                     <td>
@@ -154,13 +155,14 @@ export function Inventory({
                       </div>
                     </td>
                     <td data-label="Código">
-                      {grouped ? (
+                      {grouped && !tracked.length ? "Asignación automática" : grouped ? (
                         <select className="inventory-code" value={p.id}
-                          aria-label={`Seleccionar unidad de ${fullModel(p)}, lote ${first.id.slice(0, -4)}`}
+                          aria-label={`Seguimiento de ${fullModel(p)}, lote ${first.id.slice(0, -4)}`}
                           onChange={event => setSelection({ ...selection, [first.id]: event.target.value })}>
-                          {units.map(unit => (
+                          {available.length > 0 && <option value={available[0].id}>Asignación automática</option>}
+                          {tracked.map(unit => (
                             <option key={unit.id} value={unit.id}>
-                              {unit.id}{unit.status !== "Disponible" && ` · ${unit.status}`}
+                              {unit.linkedOrder?.folio ?? unit.id} · {unit.status}
                             </option>
                           ))}
                         </select>

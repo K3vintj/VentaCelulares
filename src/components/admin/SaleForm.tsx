@@ -2,6 +2,9 @@ import { Field } from "@/components/ui"
 import { api } from "@/services/api"
 import type { Order, Product } from "@/types/models"
 import { effectivePrice } from "@/utils/products"
+import { adminProductGroups } from "@/utils/airpods-batch"
+import { fullModel } from "@/utils/headphones"
+import { mxn } from "@/utils/format"
 import type { FormEvent } from "react"
 import { useState } from "react"
 
@@ -16,11 +19,13 @@ export function SaleForm({
   onSaved: () => void
   onCancel?: () => void
 }) {
+  const groups = adminProductGroups(products.filter(p => p.status === "Disponible" && !p.isArchived))
+  const first = groups[0]?.[0]
   const [productId, setProductId] = useState(
-    order?.productId || products[0]?.dbId || "",
+    order?.productId || first?.dbId || "",
   )
   const [price, setPrice] = useState(
-    String(order?.priceSnapshot ?? (products[0] ? effectivePrice(products[0]) : "")),
+    String(order?.priceSnapshot ?? (first ? effectivePrice(first) : "")),
   )
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("")
@@ -67,11 +72,11 @@ export function SaleForm({
               }}
             >
               <option value="">Selecciona un equipo</option>
-              {products
-                .filter((p) => p.status !== "Vendido")
-                .map((p) => (
+              {groups.map(([p, ...others]) => (
                   <option key={p.id} value={p.dbId}>
-                    {p.id} · {p.name}
+                    {p.deviceType === "airpods"
+                      ? `${fullModel(p)} · ${p.storage} · ${mxn(effectivePrice(p))} · ${others.length + 1} disponibles`
+                      : `${p.id} · ${p.name}`}
                   </option>
                 ))}
             </select>

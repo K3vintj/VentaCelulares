@@ -17,3 +17,4 @@ SQL
 node platform/prepare-staging-schema.mjs
 "${sql[@]}" -f platform/output/staging-schema.sql
 "${sql[@]}" -f scripts/tests/airpods-batch.sql
+"${sql[@]}" -f scripts/tests/airpods-management.sql

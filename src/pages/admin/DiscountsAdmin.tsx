@@ -5,6 +5,9 @@ import type { Product } from "@/types/models"
 import { mxn } from "@/utils/format"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { createPortal } from "react-dom"
+import { adminProductGroups } from "@/utils/airpods-batch"
+import { fullModel } from "@/utils/headphones"
+import { AirPodsLotDialog, type LotAction } from "@/components/admin/AirPodsLotDialog"
 
 type DiscountUpdate = { price: number; salePrice: number | null }
 const pageSize = 12
@@ -19,14 +22,15 @@ export function DiscountsAdmin({ products, loading, onRefresh, onSaved }: {
   const [filter, setFilter] = useState("all")
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<Product | null>(null)
+  const [lot, setLot] = useState<LotAction | null>(null)
   const [feedback, setFeedback] = useState("")
   const discountedCount = products.filter((product) => product.salePrice != null).length
   const search = query.trim().toLowerCase()
-  const results = products.filter((product) => {
+  const results = adminProductGroups(products).filter(units => units.some((product) => {
     const onSale = product.salePrice != null
     return (filter === "all" || (filter === "with" ? onSale : !onSale))
       && `${product.id} ${product.name} ${product.storage} ${product.color}`.toLowerCase().includes(search)
-  })
+  }))
   const pages = Math.max(1, Math.ceil(results.length / pageSize))
   const currentPage = Math.min(page, pages)
   const visible = results.slice((currentPage - 1) * pageSize, currentPage * pageSize)
@@ -70,7 +74,10 @@ export function DiscountsAdmin({ products, loading, onRefresh, onSaved }: {
         ) : (
           <>
             <ul className="discount-list" role="list">
-              {visible.map((product) => {
+              {visible.map((units) => {
+                const product = units[0]
+                const grouped = units.length > 1
+                const available = units.filter(p => p.status === "Disponible").length
                 const offer = product.salePrice
                 const action = offer == null ? "Agregar descuento" : "Editar descuento"
                 return (
@@ -78,17 +85,17 @@ export function DiscountsAdmin({ products, loading, onRefresh, onSaved }: {
                     <div className="table-product discount-product">
                       <ProductImage src={product.image} kind={product.imageKind} />
                       <div>
-                        <strong>{product.name} · {product.storage}</strong>
-                        <small className="cell-subline">{product.id} · {product.color}</small>
-                        <small className="cell-subline">{product.isPublished ? <StatusBadge status={product.status} /> : "Borrador"}</small>
+                        <strong>{fullModel(product)} · {product.storage}</strong>
+                        <small className="cell-subline">{grouped ? "Lote " + product.id.slice(0,-4) : product.id} · {product.color}</small>
+                        <small className="cell-subline">{grouped ? `${available} disponibles` : product.isPublished ? <StatusBadge status={product.status} /> : "Borrador"}</small>
                       </div>
                     </div>
                     <div className="discount-amount"><span>Precio regular</span><strong>{mxn(product.price)}</strong></div>
                     <div className="discount-amount">
                       {offer != null ? <><span>Precio de oferta</span><strong className="discount-offer">{mxn(offer)}</strong><small>Ahorro de {mxn(product.price - offer)}</small></> : <span>Sin descuento</span>}
                     </div>
-                    <Button variant="secondary" disabled={loading || product.price <= 1} aria-label={`${action} de ${product.name} ${product.id}`}
-                      onClick={() => { setFeedback(""); setSelected(product) }}>{action}</Button>
+                    <Button variant="secondary" disabled={loading || product.price <= 1 || !available} aria-label={`${action} de ${product.name} ${product.id}`}
+                      onClick={() => { setFeedback(""); if (grouped) setLot({units, mode:"discount"}); else setSelected(product) }}>{action}</Button>
                   </li>
                 )
               })}
@@ -108,6 +115,11 @@ export function DiscountsAdmin({ products, loading, onRefresh, onSaved }: {
           </div>
         </nav>
       )}
+      {lot && <AirPodsLotDialog action={lot} close={() => setLot(null)} saved={message => {
+        setLot(null)
+        setFeedback(message)
+        void onRefresh()
+      }} />}
       {selected && <DiscountDialog
         product={selected}
         onClose={() => setSelected(null)}

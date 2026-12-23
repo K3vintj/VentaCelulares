@@ -3454,6 +3454,14 @@ td strong { color: var(--table-row-strong); font-weight: var(--font-weight-mediu
 .product-list .table-product img { flex-shrink: 0; }
 .product-list small { display: block; margin-top: 5px; font-size: 12px; color: var(--muted); }
 .product-list .table-actions { justify-self: end; }
+.lot-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.lot-actions .btn { font-size: 13px; }
+.lot-dialog form { display: grid; gap: 16px; padding: 22px; }
+.lot-dialog form p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.lot-dialog .discount-savings { color: var(--gold-soft); }
+@container (max-width: 480px) {
+  .lot-actions .btn { flex: 1 1 100%; }
+}
 .product-batch { margin-top: 14px; }
 .product-batch summary { color: var(--gold-soft); cursor: pointer; padding-block: 6px; font-weight: 600; }
 .product-batch-scroll { max-height: 360px; overflow-y: auto; margin-top: 8px; }

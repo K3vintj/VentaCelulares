@@ -224,6 +224,16 @@ async function handle(request: Request) {
       const input = reservationSchema.parse(await body(request))
       return json(await rpc("admin.reserve", { ...input, requestKey: z.uuid().parse(request.headers.get("Idempotency-Key")) }), 201)
     }
+    case "PATCH /api/admin/products/airpods-batch": {
+      const money = z.number().int().min(1).max(10000000)
+      const input = z.object({
+        sku: identifier, available: z.array(identifier).max(999),
+        expectedPrice: money, expectedSalePrice: money.nullable(),
+        operation: z.enum(["pricing", "restock"]), price: money,
+        salePrice: money.nullable(), quantity: z.number().int().min(1).max(100).optional(),
+      }).parse(await body(request))
+      return json(await databaseCall("vc_manage_airpods_batch", { a: input, actor }))
+    }
     case "POST /api/admin/products/airpods-batch": {
       const input = await body(request)
       const { quantity } = z.object({ quantity: z.number().int().min(2).max(100) }).parse(input)

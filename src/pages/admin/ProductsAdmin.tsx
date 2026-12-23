@@ -1,4 +1,5 @@
 import { fullModel } from "@/utils/headphones"
+import { AirPodsLotDialog, type LotAction } from "@/components/admin/AirPodsLotDialog"
 import { PhotoManager } from "@/components/PhotoManager"
 import { createPortal } from "react-dom"
 import { ProductImage } from "@/components/ProductImage"
@@ -28,6 +29,7 @@ export function ProductsAdmin({
   const [photoBusy, setPhotoBusy] = useState(false)
   const [pendingPhotos, setPendingPhotos] = useState<File[]>([])
   const [query, setQuery] = useState("")
+  const [lot, setLot] = useState<LotAction | null>(null)
   const [modal, setModal] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const initialSalePrice = useRef<number | null>(null)
@@ -358,7 +360,7 @@ export function ProductsAdmin({
         </label>
       </div>
       <article className="table-card product-list">
-        {adminProductGroups(products.filter((p) =>
+        {adminProductGroups(products).filter(units => units.some((p) =>
           `${p.id} ${fullModel(p)} ${p.color} ${p.storage}`.toLowerCase().includes(query.trim().toLowerCase())
         )).map((units) => {
           const p = units[0]
@@ -387,6 +389,13 @@ export function ProductsAdmin({
                 </div>
                 {!grouped && unitActions(p)}
               </div>
+              {p.deviceType === "airpods" && p.headphoneOrigin && /-\d{3}$/.test(p.id) && (
+                <div className="lot-actions">
+                  <Button variant="secondary" disabled={!available} onClick={() => setLot({units, mode:"price"})}>Editar precio</Button>
+                  <Button variant="secondary" disabled={!available} onClick={() => setLot({units, mode:"discount"})}>{p.salePrice == null ? "Aplicar descuento" : "Editar descuento"}</Button>
+                  <Button variant="gold" onClick={() => setLot({units, mode:"stock"})}>Agregar existencias</Button>
+                </div>
+              )}
               {grouped && (
                 <details className="product-batch">
                   <summary>Ver unidades ({units.length})</summary>
@@ -406,6 +415,11 @@ export function ProductsAdmin({
           )
         })}
       </article>
+      {lot && <AirPodsLotDialog action={lot} close={() => setLot(null)} saved={message => {
+        setLot(null)
+        setBatchMessage(message)
+        void refresh().catch(() => showToast("Actualiza la lista para ver los cambios.", "error"))
+      }} />}
       {modal && createPortal(
         <div className="modal-backdrop" onMouseDown={handleCloseModal}>
           <div

@@ -3,6 +3,7 @@
   "name": "ventacelulares-staging",
   "main": "../cloudflare/staging.ts",
   "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["fetch_redirect_error"],
   "workers_dev": true,
   "preview_urls": false,
   "vars": {

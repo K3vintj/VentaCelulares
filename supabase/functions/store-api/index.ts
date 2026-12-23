@@ -224,6 +224,19 @@ async function handle(request: Request) {
       const input = reservationSchema.parse(await body(request))
       return json(await rpc("admin.reserve", { ...input, requestKey: z.uuid().parse(request.headers.get("Idempotency-Key")) }), 201)
     }
+    case "POST /api/admin/products/airpods-batch": {
+      const input = await body(request)
+      const { quantity } = z.object({ quantity: z.number().int().min(2).max(100) }).parse(input)
+      const product = parseProduct(input)
+      const origin = parseOrigin(input)
+      requireValue(getAirPodsModel(product.name) && origin, 400, "Selecciona AirPods y su origen")
+      requireValue(product.sku.length <= 36, 400, "El código base admite hasta 36 caracteres")
+      requireValue(!product.isPublished || product.referenceVariantId, 400, "Selecciona una imagen de referencia")
+      const result = await databaseCall("vc_create_airpods_batch", {
+        payload: product, origin_kind: origin, actor, units: quantity,
+      })
+      return json(result, 201)
+    }
     case "POST /api/admin/products": {
       const input = await body(request)
       const product = parseProduct(input)

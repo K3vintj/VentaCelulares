@@ -106,6 +106,9 @@ export const api = {
       ...json("POST", body),
       headers: { "Idempotency-Key": key, "X-Turnstile-Token": token },
     }),
+  createAirPodsBatch: (product: Product, quantity: number) =>
+    request<{ codes: string[] }>("/admin/products/airpods-batch",
+      json("POST", { ...productBody(product), quantity })),
   saveProduct: (p: Product, editing: boolean) =>
     request<{ product: Product }>(
       `/admin/products${editing ? `/${encodeURIComponent(p.id)}` : ""}`,

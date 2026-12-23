@@ -7,6 +7,7 @@ import { ensure } from "./http.js";
 import { storage } from "./storage.js";
 import { env } from "./env.js";
 import { referenceIsAvailable } from "./catalog/library.js";
+import { getAirPodsModel } from "./catalog/airpods.js";
 import { discountSchema } from "./validation.js";
 import { or } from "@prisma/orm-postgres/orm-client";
 
@@ -31,6 +32,24 @@ products.get("/", async (_req, res) => {
     ...formatProduct(product),
     linkedOrder: orders.find((o) => o.status === "confirmada") || orders.find((o) => o.status === "completada") || null,
   })) });
+});
+products.post("/airpods-batch", async (req, res) => {
+  const input = productSchema.parse(req.body);
+  const { quantity, headphoneOrigin } = z.object({
+    quantity: z.number().int().min(2).max(100),
+    headphoneOrigin: z.enum(["original", "replica"]),
+  }).parse(req.body);
+  ensure(getAirPodsModel(input.name) && input.sku.length <= 36, 400, "Revisa el modelo de AirPods y el código base");
+  ensure(!input.isPublished || (input.referenceVariantId && referenceIsAvailable(input.referenceVariantId)), 400, "Selecciona una imagen de referencia");
+  const codes = Array.from({ length: quantity }, (_, i) => input.sku + "-" + String(i + 1).padStart(3, "0"));
+  await db.transaction(async (tx) => {
+    for (const sku of codes) {
+      ensure(!await tx.orm.public.Product.where({ sku }).first(), 409, "El código ya existe");
+      const unit = await tx.orm.public.Product.create({ ...input, sku, conditionNote: input.conditionNote || null });
+      await audit(tx, res.locals.admin.id, "create", "Product", unit.id, { sku, headphoneOrigin, batch: input.sku });
+    }
+  });
+  res.status(201).json({ codes });
 });
 products.post("/", async (req, res) => {
   const input = productSchema.parse(req.body);

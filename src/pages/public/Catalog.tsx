@@ -1,3 +1,4 @@
+import { catalogOffers } from "@/utils/airpods-availability"
 import { fullModel } from "@/utils/headphones"
 import { CatalogGridSkeleton } from "@/components/skeletons/CatalogGridSkeleton"
 import { CatalogFilters } from "@/components/store/CatalogFilters"
@@ -66,7 +67,7 @@ export function Catalog({
           .toLowerCase()
           .includes(query.toLowerCase()),
     )
-    return result.sort(catalogOrder(sort))
+    return catalogOffers(result.sort(catalogOrder(sort)))
   }, [publishedProducts, category, query, status, conditionFilter, sort])
   const handleClearFilters = () => {
     setCategory("Todos")

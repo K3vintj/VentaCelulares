@@ -9,7 +9,7 @@ import { StoreHeader } from "@/components/store/StoreHeader"
 import { Button, ConditionBadge, Icon, StatusBadge } from "@/components/ui"
 import { commercialConfig, getProductWarrantyText, openWhatsApp } from "@/config/commercial"
 import type { Product } from "@/types/models"
-import { getAirPodsAvailability } from "@/utils/airpods-availability"
+import { catalogOffers, isSameAirPodsOffer, getAirPodsAvailability } from "@/utils/airpods-availability"
 import { getConditionLabel, normalizeCondition } from "@/utils/products"
 import { canRequest } from "@/utils/availability"
 import { useState } from "react"
@@ -33,7 +33,9 @@ export function Detail({
   const [photo, setPhoto] = useState(0)
   const availability = getAirPodsAvailability(product, products)
   const available = canRequest(product) && (availability ? availability.canRequest : true)
-  const related = products.filter((p) => p.id !== product.id && canRequest(p)).slice(0, 3)
+  const related = catalogOffers(products.filter((p) =>
+    p.id !== product.id && canRequest(p) && !isSameAirPodsOffer(p, product),
+  )).slice(0, 3)
   const productPhotos = product.photos?.length
     ? product.photos
     : [{ id: "cover", url: product.image, kind: product.imageKind }]

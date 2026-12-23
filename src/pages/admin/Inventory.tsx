@@ -1,3 +1,5 @@
+import { airPodsInventory } from "@/utils/airpods-availability"
+import { mxn } from "@/utils/format"
 import { fullModel } from "@/utils/headphones"
 import { catalogOrder } from "@/utils/availability"
 import { Button, Icon, PageTitle, StatusBadge } from "@/components/ui"
@@ -16,6 +18,7 @@ export function Inventory({
   onChanged: () => Promise<void>
   onOpenOrder: (order: Pick<Order, "id" | "folio">) => void
 }) {
+  const offers = airPodsInventory(products)
   const [error, setError] = useState("")
   const [query, setQuery] = useState("")
   const [busy, setBusy] = useState(false)
@@ -71,6 +74,34 @@ export function Inventory({
           </article>
         ))}
       </div>
+      {offers.length > 0 && (
+        <article className="table-card inventory-table">
+          <div className="card-title">
+            <div>
+              <h3>Existencias de AirPods</h3>
+              <p>Incluye borradores. El catálogo solo muestra las unidades publicadas.</p>
+            </div>
+          </div>
+          <div className="table-scroll">
+            <table aria-label="Existencias de AirPods">
+              <thead>
+                <tr><th>Modelo y estuche</th><th>Condición y garantía</th><th>Precio</th>
+                  <th>Disponibles</th><th>Reservados</th><th>Vendidos</th></tr>
+              </thead>
+              <tbody>
+                {offers.map(({ product, available, reserved, sold }) => (
+                  <tr key={product.id}>
+                    <td>{fullModel(product)} · {product.storage}</td>
+                    <td>{product.conditionNote || product.condition} · {product.warrantyDays} días</td>
+                    <td>{mxn(product.salePrice ?? product.price)}</td>
+                    <td>{available}</td><td>{reserved}</td><td>{sold}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      )}
       <article className="table-card inventory-table">
         <div className="card-title">
           <div>

@@ -43,7 +43,7 @@ export const readProductQuantity = (
 }
 
 type AirPodsOffer = Pick<Product,
-  "deviceType" | "name" | "storage" | "color" | "condition" | "headphoneOrigin" | "price" | "salePrice"
+  "deviceType" | "name" | "storage" | "color" | "condition" | "headphoneOrigin" | "price" | "salePrice" | "warrantyDays" | "conditionNote"
 >
 
 export const isSameAirPodsOffer = (
@@ -53,6 +53,8 @@ export const isSameAirPodsOffer = (
   isAirPodsProduct(left) &&
   isAirPodsProduct(right) &&
   (left.headphoneOrigin ?? null) === (right.headphoneOrigin ?? null) &&
+  left.warrantyDays === right.warrantyDays &&
+  normalizeKey(left.conditionNote ?? "") === normalizeKey(right.conditionNote ?? "") &&
   (left.salePrice ?? left.price) === (right.salePrice ?? right.price) &&
   normalizeKey(left.name) === normalizeKey(right.name) &&
   normalizeKey(left.storage) === normalizeKey(right.storage) &&
@@ -121,4 +123,34 @@ export const getAirPodsAvailability = (
     label: formatAirPodsAvailabilityLabel(safeQuantity),
     canRequest: true,
   }
+}
+
+// Keep the first available physical unit as the link target. Never merge phones.
+export function catalogOffers(products: readonly Product[]) {
+  const result: Product[] = []
+  const priority = { Disponible: 0, Reservado: 1, Vendido: 2 }
+  for (const product of products) {
+    const index = isAirPodsProduct(product)
+      ? result.findIndex((item) => isSameAirPodsOffer(item, product))
+      : -1
+    if (index < 0) result.push(product)
+    else if (priority[product.status] < priority[result[index]!.status]) result[index] = product
+  }
+  return result
+}
+
+export function airPodsInventory(products: readonly Product[]) {
+  const offers: Array<{ product: Product; available: number; reserved: number; sold: number }> = []
+  for (const product of products) {
+    if (!isAirPodsProduct(product) || product.isArchived) continue
+    let row = offers.find((item) => isSameAirPodsOffer(item.product, product))
+    if (!row) {
+      row = { product, available: 0, reserved: 0, sold: 0 }
+      offers.push(row)
+    }
+    if (product.status === "Disponible") row.available++
+    if (product.status === "Reservado") row.reserved++
+    if (product.status === "Vendido") row.sold++
+  }
+  return offers
 }

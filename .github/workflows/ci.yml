@@ -32,6 +32,8 @@ jobs:
       - run: npm run test:api
       - run: npm run test:product-photos
       - run: node --test scripts/tests/catalog.test.mjs
+      - run: node --test scripts/tests/airpods-*.test.mjs
+      - run: bash scripts/tests/airpods-db.sh
       - run: pnpm audit --audit-level=moderate
       - run: npm --prefix backend audit --audit-level=moderate
       - name: Build Render production image

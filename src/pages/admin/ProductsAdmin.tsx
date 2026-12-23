@@ -10,6 +10,7 @@ import type { Product } from "@/types/models"
 import type { ProductFormErrors, ProductFormValues } from "@/types/product-form"
 import { mxn } from "@/utils/format"
 import { buildEmptyProductForm, parseBatteryValue, productToForm } from "@/utils/product-form"
+import { airPodsQuantity, createAirPodsBatch } from "@/utils/airpods-batch"
 import { saveProductWithPhotos } from "@/utils/save-product-with-photos"
 import { CONDITION_LABELS, createProductDefaults, DEVICE_CONDITIONS, normalizeCondition } from "@/utils/products"
 import { ProductPrice } from "@/components/store/ProductPrice"
@@ -40,6 +41,12 @@ export function ProductsAdmin({
   const [toastTone, setToastTone] = useState<"ok" | "error">("ok")
   const isEditing = Boolean(editingId)
   const isAirPods = form.deviceType === "airpods"
+  const [quantityInput, setQuantityInput] = useState("1")
+  const [batchMessage, setBatchMessage] = useState("")
+  const [progress, setProgress] = useState(0)
+  const submitting = useRef(false)
+  const quantity = airPodsQuantity(form.deviceType, isEditing, quantityInput)
+  const batch = quantity !== null && quantity > 1
   const editedProduct = products.find((p) => p.id === editingId)
   const hasUnitPhoto = editedProduct?.photos?.some((photo) => photo.kind === "unit")
   const showToast = (message: string, tone: "ok" | "error" = "ok") => {
@@ -55,6 +62,8 @@ export function ProductsAdmin({
     setPendingPhotos([])
   }
   const handleOpenCreate = () => {
+    setQuantityInput("1")
+    setBatchMessage("")
     initialSalePrice.current = null
     setPendingPhotos([])
     setEditingId(null)
@@ -96,6 +105,7 @@ export function ProductsAdmin({
     })
   }
   const updateReference = (patch: Partial<ProductFormValues>) => {
+    if (patch.deviceType && patch.deviceType !== form.deviceType) setQuantityInput("1")
     setForm((current) => ({ ...current, ...patch, sameFunctionsVerified: false }))
     setErrors((current) => {
       const next = { ...current }
@@ -167,6 +177,8 @@ export function ProductsAdmin({
         nextErrors.form = "Selecciona un estuche con imagen de referencia o agrega una foto real antes de publicar"
       }
     }
+    if (quantity === null) nextErrors.form = "Indica una cantidad entera de 1 a 100."
+    if (batch && form.id.length > 36) nextErrors.id = "Usa hasta 36 caracteres para dejar espacio al número de unidad."
     setErrors(nextErrors)
     return Object.keys(nextErrors).length === 0
   }
@@ -213,11 +225,25 @@ export function ProductsAdmin({
     }
   }
   const handleSave = async (publish: boolean) => {
-    if (saving || photoBusy || !validateForm(publish)) return
+    if (submitting.current || saving || photoBusy || !validateForm(publish)) return
+    submitting.current = true
+    setProgress(0)
     setSaving(true)
     let persisted = false
     try {
       const nextProduct = buildProductFromForm(publish)
+      if (quantity !== null && quantity > 1) {
+        const { codes, incomplete } = await createAirPodsBatch(nextProduct, quantity, pendingPhotos, api, setProgress)
+        setEditingId(null)
+        setModal(false)
+        setPendingPhotos([])
+        const summary = codes.length + " AirPods registrados (" + codes[0] + " a " + codes[codes.length - 1] + ")."
+        setBatchMessage(incomplete
+          ? summary + " La carga de fotos se interrumpió. Revisa las últimas " + incomplete + " unidades desde " + codes[codes.length - incomplete] + " antes de publicar. No repitas el lote."
+          : summary + (publish ? " Publicados en el catálogo." : " Guardados como borradores."))
+        await refresh()
+        return
+      }
       const product = await saveProductWithPhotos(nextProduct, isEditing, pendingPhotos, api,
         (saved) => {
           persisted = true
@@ -250,7 +276,10 @@ export function ProductsAdmin({
         error instanceof Error
           ? error.message
           : "No se pudo guardar el producto"
-      const message = persisted
+      if (batch) await refresh().catch(() => {})
+      const message = batch
+        ? detail + " Revisa los códigos en Productos antes de reintentar. Conserva el mismo código base para evitar duplicados."
+        : persisted
         ? `Los cambios guardados se conservaron. ${detail}. Revisa el formulario y vuelve a guardar para completar la operación.`
         : detail
       if (persisted) await refresh().catch(() => { /* Keep the saved product and pending uploads available for retry. */ })
@@ -266,6 +295,7 @@ export function ProductsAdmin({
       setErrors({ ...fields, form: message })
       showToast(message, "error")
     } finally {
+      submitting.current = false
       setSaving(false)
     }
   }
@@ -303,6 +333,7 @@ export function ProductsAdmin({
           </Button>
         }
       />
+      {batchMessage && <p role="status">{batchMessage}</p>}
       <div className="admin-toolbar">
         <label className="search-box">
           <Icon name="search" />
@@ -439,8 +470,20 @@ export function ProductsAdmin({
                 <h3>Información general</h3>
                 <div className="form-grid">
                   <ReferenceSelector form={form} errors={errors} onChange={updateReference} />
+                  {isAirPods && !isEditing && (
+                    <Field label="Cantidad de AirPods" required>
+                      <input type="number" name="quantity" min={1} max={100} step={1} required
+                        inputMode="numeric" value={quantityInput} aria-describedby="batch-info"
+                        onChange={(event) => setQuantityInput(event.target.value)} />
+                      <small id="batch-info">
+                        {batch ? "Se crearán unidades individuales de " + form.id + "-001 a " + form.id + "-" +
+                          String(quantity).padStart(3, "0") + ". El precio y las fotos se aplicarán a cada unidad."
+                          : "De 1 a 100 unidades iguales por registro."}
+                      </small>
+                    </Field>
+                  )}
                   <Field
-                    label="Código interno"
+                    label={batch ? "Código base" : "Código interno"}
                     error={errors.id}
                     name="id"
                     value={form.id}
@@ -741,10 +784,10 @@ export function ProductsAdmin({
                 </Button>
                 <Button type="submit" variant="gold" disabled={saving}>
                   {saving
-                    ? "Guardando…"
+                    ? batch && pendingPhotos.length ? "Fotos completadas " + progress + " de " + quantity : "Guardando…"
                     : isEditing
                       ? "Guardar y publicar"
-                      : "Crear y publicar"}
+                      : batch ? "Publicar " + quantity + " AirPods" : "Crear y publicar"}
                 </Button>
               </footer>
               </fieldset>

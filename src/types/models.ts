@@ -63,6 +63,10 @@ export type Product = {
   techInfoVerified: boolean
   isPublished: boolean
   isArchived?: boolean
+  /** Campos opcionales si la API llega a exponer existencias. Hoy el inventario es por unidad. */
+  stock?: number | null
+  quantity?: number | null
+  availableQuantity?: number | null
   photos?: ProductPhoto[]
   createdAt?: string
   updatedAt?: string

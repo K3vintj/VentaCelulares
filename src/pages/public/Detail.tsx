@@ -1,5 +1,6 @@
 import { HeadphoneBadge } from "@/components/store/HeadphoneBadge"
 import { displayModel, fullModel } from "@/utils/headphones"
+import { AirPodsAvailability } from "@/components/store/AirPodsAvailability"
 import { ProductCard } from "@/components/store/ProductCard"
 import { CustomerGallery } from "@/components/store/CustomerGallery"
 import { ProductPrice } from "@/components/store/ProductPrice"
@@ -8,6 +9,7 @@ import { StoreHeader } from "@/components/store/StoreHeader"
 import { Button, ConditionBadge, Icon, StatusBadge } from "@/components/ui"
 import { commercialConfig, getProductWarrantyText, openWhatsApp } from "@/config/commercial"
 import type { Product } from "@/types/models"
+import { getAirPodsAvailability } from "@/utils/airpods-availability"
 import { getConditionLabel, normalizeCondition } from "@/utils/products"
 import { canRequest } from "@/utils/availability"
 import { useState } from "react"
@@ -29,7 +31,8 @@ export function Detail({
   onOpenContact: () => void
 }) {
   const [photo, setPhoto] = useState(0)
-  const available = canRequest(product)
+  const availability = getAirPodsAvailability(product, products)
+  const available = canRequest(product) && (availability ? availability.canRequest : true)
   const related = products.filter((p) => p.id !== product.id && canRequest(p)).slice(0, 3)
   const productPhotos = product.photos?.length
     ? product.photos
@@ -122,6 +125,7 @@ export function Detail({
             <HeadphoneBadge product={product} detail />
             <p>{conditionDisplay}</p>
             <ProductPrice product={product} currency />
+            {availability && <AirPodsAvailability availability={availability} />}
           </div>
           <p className="detail-description">{product.description}</p>
           {!product.techInfoVerified && (
@@ -161,15 +165,22 @@ export function Detail({
               )}
             </div>
           ) : (
-            <Button variant="secondary" icon="arrow" onClick={onBack}>Volver al catálogo</Button>
+            <div className="detail-actions">
+              {availability?.level === "sold-out" && (
+                <Button variant="gold" disabled>AGOTADO</Button>
+              )}
+              <Button variant="secondary" icon="arrow" onClick={onBack}>Volver al catálogo</Button>
+            </div>
           )}
           <div className="request-note">
             <Icon name="info" size={18} />
             <p>{available
               ? "Enviar una solicitud no procesa un pago ni garantiza una reserva. Confirmaremos la disponibilidad contigo."
-              : product.status === "Vendido"
-                ? "Este equipo ya se vendió y no acepta solicitudes."
-                : "Este equipo está reservado y no acepta nuevas solicitudes."}</p>
+              : availability?.level === "sold-out"
+                ? "Este AirPod está agotado y no acepta solicitudes."
+                : product.status === "Vendido"
+                  ? "Este equipo ya se vendió y no acepta solicitudes."
+                  : "Este equipo está reservado y no acepta nuevas solicitudes."}</p>
           </div>
         </div>
       </section>
@@ -184,7 +195,7 @@ export function Detail({
           </Button>
         </div>
         <div className="product-grid">
-          {related.map((p) => <ProductCard product={p} key={p.id} />)}
+          {related.map((p) => <ProductCard product={p} key={p.id} catalogProducts={products} />)}
         </div>
       </section>}
       {!isAirPods && <CustomerGallery />}

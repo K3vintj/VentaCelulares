@@ -191,7 +191,11 @@ export function Catalog({
       ) : (
         <section className="product-grid">
           {filtered.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              catalogProducts={publishedProducts}
+            />
           ))}
         </section>
       )}

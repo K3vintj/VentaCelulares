@@ -304,6 +304,7 @@ export default function App() {
       <Checkout
         key={selected.id}
         product={selected}
+        products={products}
         onInventoryChange={refresh}
         onBack={() => navigate(productPath(selected.id), { replace: true })}
         onComplete={(data) => {

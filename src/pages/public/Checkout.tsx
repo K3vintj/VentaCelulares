@@ -14,14 +14,17 @@ import { errorMessage } from "@/utils/errors"
 import { LegalLink } from "@/components/legal/LegalLink"
 import { ProductImage } from "@/components/ProductImage"
 import { ProductPrice } from "@/components/store/ProductPrice"
+import { AirPodsAvailability } from "@/components/store/AirPodsAvailability"
+import { getAirPodsAvailability } from "@/utils/airpods-availability"
 
 type CheckoutProps = Navigation & {
   product: Product
+  products?: Product[]
   onBack: () => void
   onComplete: (data: OrderConfirmation) => void
 }
 
-export function Checkout({ product: selected, onInventoryChange, ...props }: CheckoutProps & {
+export function Checkout({ product: selected, products = [selected], onInventoryChange, ...props }: CheckoutProps & {
   onInventoryChange: () => void
 }) {
   const load = useCallback(() => api.product(selected.id), [selected.id])
@@ -29,15 +32,17 @@ export function Checkout({ product: selected, onInventoryChange, ...props }: Che
   const [unavailable, setUnavailable] = useState(false)
   const product = data?.product
   const stale = unavailable || (product && product.status !== selected.status)
+  const airPodsAvailability = product ? getAirPodsAvailability(product, products) : null
+  const airPodsBlocked = Boolean(airPodsAvailability && !airPodsAvailability.canRequest)
   useEffect(() => {
     if (stale) onInventoryChange()
   }, [stale, onInventoryChange])
-  if (loading || error || unavailable || !product || !canRequest(product)) {
+  if (loading || error || unavailable || !product || !canRequest(product) || airPodsBlocked) {
     return (
       <main id="main-content" tabIndex={-1} className="catalog page-enter">
         <div className="empty-state" role="status">
           {loading ? <p>Verificando disponibilidad…</p> : <>
-            <h1>{error || "Este equipo ya no acepta solicitudes"}</h1>
+            <h1>{error || (airPodsBlocked ? "Este AirPod está agotado" : "Este equipo ya no acepta solicitudes")}</h1>
             {error && <Button onClick={() => void reload()}>Reintentar</Button>}
             <Button onClick={props.onOpenCatalog}>Volver al catálogo</Button>
           </>}
@@ -45,11 +50,12 @@ export function Checkout({ product: selected, onInventoryChange, ...props }: Che
       </main>
     )
   }
-  return <CheckoutForm {...props} product={product} onUnavailable={() => setUnavailable(true)} />
+  return <CheckoutForm {...props} product={product} products={products} onUnavailable={() => setUnavailable(true)} />
 }
 
 function CheckoutForm({
   product,
+  products = [product],
   onBack,
   onComplete,
   onUnavailable,
@@ -63,9 +69,11 @@ function CheckoutForm({
   const [error, setError] = useState("")
   const attempt = useRef<{ key: string; body: string } | null>(null)
   const inFlight = useRef(false)
+  const availability = getAirPodsAvailability(product, products)
+  const canRequestAirPods = availability ? availability.canRequest : true
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!challenge.ready || inFlight.current || !canRequest(product)) return
+    if (!challenge.ready || inFlight.current || !canRequest(product) || !canRequestAirPods) return
     const data = new FormData(event.currentTarget)
     const body = {
       productId: product.dbId || product.id,
@@ -133,6 +141,7 @@ function CheckoutForm({
                 {product.storage} · {product.color}
               </p>
               <ProductPrice product={product} />
+              {availability && <AirPodsAvailability availability={availability} />}
             </div>
           </div>
           <div className="request-note">
@@ -208,8 +217,13 @@ function CheckoutForm({
               {error}
             </p>
           )}
-          <button className="btn btn-gold wide" disabled={busy || !challenge.ready} type="submit">
-            {busy ? "Guardando solicitud…" : "Enviar solicitud"}
+          {availability && !canRequestAirPods && (
+            <p role="alert" className="form-banner-error">
+              Este AirPod está agotado. La solicitud de compra no está disponible.
+            </p>
+          )}
+          <button className="btn btn-gold wide" disabled={busy || !challenge.ready || !canRequestAirPods} type="submit">
+            {busy ? "Guardando solicitud…" : canRequestAirPods ? "Enviar solicitud" : "AGOTADO"}
           </button>
         </form>
       </section>

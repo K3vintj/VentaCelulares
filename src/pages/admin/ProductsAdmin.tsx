@@ -191,6 +191,7 @@ export function ProductsAdmin({
     const salePrice = form.salePrice.trim() ? Number(form.salePrice) : null
     return {
       ...createProductDefaults(),
+      deviceType: form.deviceType,
       id:
         form.id.trim() || `VC-${String(products.length + 1).padStart(3, "0")}`,
       name: form.name.trim(),
@@ -276,8 +277,10 @@ export function ProductsAdmin({
         error instanceof Error
           ? error.message
           : "No se pudo guardar el producto"
-      if (batch) await refresh().catch(() => {})
-      const message = batch
+      const uncertainBatch = batch && error instanceof ApiError && (error.status === 0 || error.status >= 500)
+      if (uncertainBatch || (batch && error instanceof ApiError && error.status === 409))
+        await refresh().catch(() => {})
+      const message = uncertainBatch
         ? detail + " Revisa los códigos en Productos antes de reintentar. Conserva el mismo código base para evitar duplicados."
         : persisted
         ? `Los cambios guardados se conservaron. ${detail}. Revisa el formulario y vuelve a guardar para completar la operación.`
@@ -494,8 +497,12 @@ export function ProductsAdmin({
                       value={form.id}
                       onChange={handleFieldChange}
                       readOnly={isEditing}
+                      maxLength={batch ? 36 : 40}
                     />
                   </Field>
+                  {batch && <p className="col-span-full text-sm text-zinc-400">
+                    El código base se genera automáticamente. Puedes dejarlo como está.
+                  </p>}
                 </div>
               </section>
               <section className="form-section">

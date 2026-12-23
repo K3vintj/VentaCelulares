@@ -3477,6 +3477,8 @@ td strong { color: var(--table-row-strong); font-weight: var(--font-weight-mediu
 .inventory-stock td:nth-child(n+4) { font-size: 15px; color: var(--table-row-strong); }
 .inventory-stock td:nth-child(4) { color: var(--gold-soft); }
 .inventory-units :is(th, td):last-child { width: 23%; }
+.inventory-units .inventory-code { width: 184px; max-width: 100%; padding-inline: 8px; }
+.inventory-units td { min-width: 0; }
 .inventory-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: 280px; }
 .inventory-actions .btn { max-width: 100%; white-space: normal; }
 @container (max-width: 840px) {
@@ -3510,6 +3512,9 @@ td strong { color: var(--table-row-strong); font-weight: var(--font-weight-mediu
   .inventory-actions .btn { width: 100%; }
 }
 @container (max-width: 380px) {
+  .inventory-units td:nth-child(2):has(.inventory-code) { grid-column: 1 / -1; }
+  .inventory-units .inventory-code { width: 100%; }
+  .inventory-units tr:has(.inventory-code) td:nth-child(4) { grid-column: 2; }
   .inventory-units td:first-child { grid-column: 1 / -1; }
   .inventory-units td:nth-child(4) { grid-area: auto / 1 / auto / -1; }
   .inventory-stock tr { padding-inline: 10px; gap: 12px 4px; }

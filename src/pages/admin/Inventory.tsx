@@ -1,4 +1,5 @@
 import { airPodsInventory } from "@/utils/airpods-availability"
+import { adminProductGroups } from "@/utils/airpods-batch"
 import { mxn } from "@/utils/format"
 import { fullModel } from "@/utils/headphones"
 import { catalogOrder } from "@/utils/availability"
@@ -21,6 +22,11 @@ export function Inventory({
   const offers = airPodsInventory(products)
   const [error, setError] = useState("")
   const [query, setQuery] = useState("")
+  const [selection, setSelection] = useState<Record<string, string>>({})
+  const groups = adminProductGroups(products.filter(p =>
+    `${p.id} ${fullModel(p)} ${p.storage} ${p.linkedOrder?.folio ?? ""}`
+      .toLowerCase().includes(query.trim().toLowerCase())
+  ).sort(catalogOrder("Recientes")))
   const [busy, setBusy] = useState(false)
   const [target, setTarget] = useState<Product | null>(null)
   const cancelReservation = async (product: Product) => {
@@ -125,29 +131,44 @@ export function Inventory({
               <tr>
                 <th>Equipo</th>
                 <th>Código</th>
-                <th>Batería</th>
+                <th>Batería / lote</th>
                 <th>Estado actual</th>
                 <th>Pedido / acciones</th>
               </tr>
             </thead>
             <tbody>
-              {products
-                .filter((p) =>
-                  `${p.id} ${fullModel(p)}`
-                    .toLowerCase()
-                    .includes(query.toLowerCase()),
-                )
-                .sort(catalogOrder("Recientes"))
-                .map((p) => (
-                  <tr key={p.id}>
+              {groups.map(units => {
+                const first = units[0]
+                const grouped = units.length > 1
+                const available = units.filter(u => u.status === "Disponible")
+                const p = units.find(u => u.id === selection[first.id]) ?? available[0] ?? first
+                return (
+                  <tr key={first.id}>
                     <td>
                       <div className="table-product">
                         <ProductImage src={p.image} kind={p.imageKind} />
-                        <div><strong>{fullModel(p)}</strong><small>{p.storage}</small></div>
+                        <div>
+                          <strong>{fullModel(p)}</strong>
+                          <small>{p.storage}{grouped && ` · ${mxn(p.salePrice ?? p.price)}`}</small>
+                        </div>
                       </div>
                     </td>
-                    <td data-label="Código">{p.id}</td>
-                    <td data-label="Batería">{p.battery}</td>
+                    <td data-label="Código">
+                      {grouped ? (
+                        <select className="inventory-code" value={p.id}
+                          aria-label={`Seleccionar unidad de ${fullModel(p)}, lote ${first.id.slice(0, -4)}`}
+                          onChange={event => setSelection({ ...selection, [first.id]: event.target.value })}>
+                          {units.map(unit => (
+                            <option key={unit.id} value={unit.id}>
+                              {unit.id}{unit.status !== "Disponible" && ` · ${unit.status}`}
+                            </option>
+                          ))}
+                        </select>
+                      ) : p.id}
+                    </td>
+                    <td data-label={grouped ? "Lote" : "Batería"}>
+                      {grouped ? <><strong>{available.length} de {units.length}</strong><small>disponibles</small></> : p.battery}
+                    </td>
                     <td>
                       <StatusBadge status={p.status} />
                     </td>
@@ -161,7 +182,8 @@ export function Inventory({
                       </div>
                     </td>
                   </tr>
-                ))}
+                )
+              })}
             </tbody>
           </table>
         </div>

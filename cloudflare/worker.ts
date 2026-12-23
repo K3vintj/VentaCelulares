@@ -42,22 +42,59 @@ async function fetchApi(request: Request, env: Env): Promise<Response> {
     if (method === "POST" && action) {
       const token = request.headers.get("X-Turnstile-Token")
       if (!token || token.length > 2048) return fail(403, "Actualiza la página para verificar tu solicitud.")
-      const unavailable = () => fail(503, "Verificación no disponible. Intenta nuevamente.")
-      if (!env.TURNSTILE_SECRET) return unavailable()
-      try {
-        const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-          method: "POST",
-          body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token }),
-          signal: AbortSignal.timeout(6000),
-          redirect: "error",
-        })
-        if (!verification.ok) return unavailable()
-        const result = await verification.json() as { success: boolean; hostname: string; action: string }
-        if (result.success !== true || result.hostname !== url.hostname || result.action !== action)
-          return fail(403, "Verificación inválida o vencida. Intenta nuevamente.")
-      } catch {
+      const unavailable = () => fail(503, "No pudimos validar el intento anterior. Espera a que termine la nueva verificación y vuelve a enviar el formulario.")
+      if (!env.TURNSTILE_SECRET?.trim()) {
+        console.error("turnstile", action, "missing-secret")
         return unavailable()
       }
+      const key = crypto.randomUUID()
+      let verified = false
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+            method: "POST",
+            body: new URLSearchParams({
+              secret: env.TURNSTILE_SECRET, response: token, idempotency_key: key,
+            }),
+            signal: AbortSignal.timeout(4000),
+            redirect: "error",
+          })
+          if (!verification.ok) {
+            console.warn("turnstile", action, attempt, verification.status)
+            if (attempt === 1 && verification.status >= 500) continue
+            return unavailable()
+          }
+          const result = await verification.json() as {
+            success: boolean; hostname?: string; action?: string; "error-codes"?: string[]
+          }
+          if (typeof result?.success !== "boolean") {
+            console.warn("turnstile", action, attempt, "malformed-response")
+            return unavailable()
+          }
+          const codes = result["error-codes"] ?? []
+          if (result.success !== true) {
+            if (codes.includes("invalid-input-secret") || codes.includes("missing-input-secret")) {
+              console.error("turnstile", action, "secret-rejected")
+              return unavailable()
+            }
+            if (codes.includes("internal-error")) {
+              console.warn("turnstile", action, attempt, "internal-error")
+              if (attempt === 1) continue
+              return unavailable()
+            }
+          }
+          if (result.success !== true || result.hostname !== url.hostname || result.action !== action)
+            return fail(403, "Verificación inválida o vencida. Intenta nuevamente.")
+          verified = true
+          break
+        } catch (error) {
+          const reason = error instanceof Error ? error.name : "unknown"
+          console.warn("turnstile", action, attempt, reason)
+          if (attempt === 2 || !["TimeoutError", "AbortError", "TypeError"].includes(reason))
+            return unavailable()
+        }
+      }
+      if (!verified) return unavailable()
     }
     try {
       const upstream = new URL(env.STORE_API_URL)

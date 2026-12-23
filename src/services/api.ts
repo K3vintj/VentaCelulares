@@ -15,13 +15,16 @@ export async function request<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  // Siteverify can take two 4 s attempts before the 18 s upstream timeout.
+  const verifiedPost = options.method === "POST" && (path === "/auth/login" || path === "/orders")
+  const timeout = options.body instanceof Blob ? 60000 : verifiedPost ? 30000 : 20000
   let response: Response
   try {
     response = await fetch(`${base}${path}`, {
       ...options,
       signal:
         options.signal ||
-        AbortSignal.timeout(options.body instanceof Blob ? 60000 : 20000),
+        AbortSignal.timeout(timeout),
       credentials: "include",
       headers: {
         "X-Requested-With": "VentaCelulares",

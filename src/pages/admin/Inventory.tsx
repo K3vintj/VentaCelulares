@@ -75,7 +75,7 @@ export function Inventory({
         ))}
       </div>
       {offers.length > 0 && (
-        <article className="table-card inventory-table">
+        <article className="table-card inventory-table inventory-stock">
           <div className="card-title">
             <div>
               <h3>Existencias de AirPods</h3>
@@ -91,10 +91,12 @@ export function Inventory({
               <tbody>
                 {offers.map(({ product, available, reserved, sold }) => (
                   <tr key={product.id}>
-                    <td>{fullModel(product)} · {product.storage}</td>
-                    <td>{product.conditionNote || product.condition} · {product.warrantyDays} días</td>
-                    <td>{mxn(product.salePrice ?? product.price)}</td>
-                    <td>{available}</td><td>{reserved}</td><td>{sold}</td>
+                    <td><strong>{fullModel(product)}</strong><small>{product.storage}</small></td>
+                    <td>{product.conditionNote || product.condition}<small>{product.warrantyDays} días de garantía</small></td>
+                    <td><strong>{mxn(product.salePrice ?? product.price)}</strong></td>
+                    <td data-label="Disponibles">{available}</td>
+                    <td data-label="Reservados">{reserved}</td>
+                    <td data-label="Vendidos">{sold}</td>
                   </tr>
                 ))}
               </tbody>
@@ -102,7 +104,7 @@ export function Inventory({
           </div>
         </article>
       )}
-      <article className="table-card inventory-table">
+      <article className="table-card inventory-table inventory-units">
         <div className="card-title">
           <div>
             <h3>Unidades registradas</h3>
@@ -118,7 +120,7 @@ export function Inventory({
           </label>
         </div>
         <div className="table-scroll">
-          <table>
+          <table aria-label="Unidades registradas">
             <thead>
               <tr>
                 <th>Equipo</th>
@@ -141,13 +143,11 @@ export function Inventory({
                     <td>
                       <div className="table-product">
                         <ProductImage src={p.image} kind={p.imageKind} />
-                        <strong>
-                          {fullModel(p)} · {p.storage}
-                        </strong>
+                        <div><strong>{fullModel(p)}</strong><small>{p.storage}</small></div>
                       </div>
                     </td>
-                    <td>{p.id}</td>
-                    <td>{p.battery}</td>
+                    <td data-label="Código">{p.id}</td>
+                    <td data-label="Batería">{p.battery}</td>
                     <td>
                       <StatusBadge status={p.status} />
                     </td>

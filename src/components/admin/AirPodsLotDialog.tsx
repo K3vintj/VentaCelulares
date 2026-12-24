@@ -4,6 +4,7 @@ import { Button, Field, Icon } from "@/components/ui"
 import { api } from "@/services/api"
 import { mxn } from "@/utils/format"
 import { fullModel } from "@/utils/headphones"
+import { lotCode } from "@/utils/airpods-batch"
 import type { Product } from "@/types/models"
 
 export type LotAction = { units: Product[]; mode: "price" | "discount" | "stock" }
@@ -59,7 +60,7 @@ export function AirPodsLotDialog({ action, close, saved }: {
       <form onSubmit={submit}>
         <div className="reservation-summary">
           <strong>{fullModel(item)} · {item.storage}</strong>
-          <span>Lote {item.id.slice(0, -4)} · {available.length} disponibles · {mxn(item.salePrice ?? item.price)} por unidad</span>
+          <span>Lote {lotCode(item.id)} · {available.length} disponibles · {mxn(item.salePrice ?? item.price)} por unidad</span>
         </div>
         {stock ? <>
           <Field label="Unidades a agregar">

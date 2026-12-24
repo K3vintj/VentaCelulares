@@ -18,6 +18,13 @@ declare
   result jsonb;
   note text;
 begin
+  perform public.vc_save_product(model || '{"sku":"VC-ABCDEF01"}',null,'original',admin_id);
+  perform public.vc_manage_airpods_batch('{"sku":"VC-ABCDEF01","operation":"restock","quantity":2,
+    "expectedPrice":1200,"available":["VC-ABCDEF01"]}',admin_id);
+  assert (select count(*) from public."Product" where sku in ('VC-ABCDEF01','VC-ABCDEF01-001','VC-ABCDEF01-002'))=3;
+  result:=public.vc_manage_airpods_batch('{"sku":"VC-ABCDEF01-001","operation":"pricing","expectedPrice":1200,
+    "price":1500,"salePrice":900,"available":["VC-ABCDEF01","VC-ABCDEF01-001","VC-ABCDEF01-002"]}',admin_id);
+  assert result->>'changed'='3';
   perform public.vc_create_airpods_batch(model,'original',admin_id,30);
   perform public.vc_store_call('admin.reserve',reserve || jsonb_build_object('requestKey',gen_random_uuid()),admin_id);
   perform public.vc_finance('create',sale || '{"productId":"TMPVC30-002"}',admin_id);

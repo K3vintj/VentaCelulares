@@ -1,5 +1,5 @@
 import { airPodsInventory } from "@/utils/airpods-availability"
-import { adminProductGroups } from "@/utils/airpods-batch"
+import { adminProductGroups, lotCode } from "@/utils/airpods-batch"
 import { mxn } from "@/utils/format"
 import { fullModel } from "@/utils/headphones"
 import { catalogOrder } from "@/utils/availability"
@@ -157,7 +157,7 @@ export function Inventory({
                     <td data-label="Código">
                       {grouped && !tracked.length ? "Asignación automática" : grouped ? (
                         <select className="inventory-code" value={p.id}
-                          aria-label={`Seguimiento de ${fullModel(p)}, lote ${first.id.slice(0, -4)}`}
+                          aria-label={`Seguimiento de ${fullModel(p)}, lote ${lotCode(first.id)}`}
                           onChange={event => setSelection({ ...selection, [first.id]: event.target.value })}>
                           {available.length > 0 && <option value={available[0].id}>Asignación automática</option>}
                           {tracked.map(unit => (

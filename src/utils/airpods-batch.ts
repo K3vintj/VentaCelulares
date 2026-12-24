@@ -1,9 +1,14 @@
 import type { Product } from "../types/models.ts"
 
+// Older units keep their public SKU and act as the first member of their own lot.
+export function lotCode(id: string) {
+  return id.match(/^([A-Z0-9-]{3,36})-\d{3}$/)?.[1] ?? (/^VC-[A-F0-9]{8}$/.test(id) ? id : null)
+}
+
 export function adminProductGroups(products: Product[]) {
   const groups = new Map<string, Product[]>()
   for (const p of products) {
-    const prefix = p.deviceType === "airpods" && p.id.match(/^(.+)-\d{3}$/)?.[1]
+    const prefix = p.deviceType === "airpods" && lotCode(p.id)
     const key = prefix
       ? JSON.stringify([prefix, p.name, p.storage, p.color, p.headphoneOrigin, p.condition,
           p.conditionNote, p.warrantyDays, p.price, p.salePrice])

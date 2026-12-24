@@ -7,6 +7,14 @@ const model = { deviceType: "airpods", name: "AirPods 3", color: "Blanco", stora
   headphoneOrigin: "original", condition: "nuevo", id: "LOT", price: 1200, status: "Disponible", isPublished: true }
 const codes = Array.from({ length: 30 }, (_, i) => "LOT-" + String(i + 1).padStart(3, "0"))
 
+test("a legacy AirPods SKU remains valid and groups with its new units only", () => {
+  const original = { ...model, id: "VC-ABCDEF01" }
+  const groups = adminProductGroups([original, { ...model, id: "VC-ABCDEF01-001" },
+    { ...model, id: "VC-ABCDEF02" }, { ...model, id: "VC-ABCDEF01-002", headphoneOrigin: "replica" }])
+  assert.deepEqual(groups.map(g => g.length), [2, 1, 1])
+  assert.equal(groups[0][0].id, original.id)
+})
+
 test("admin groups only matching AirPods batches and keeps individual codes in order", () => {
   const units = codes.map(id => ({ ...model, id })).reverse()
   units[0].status = "Reservado"

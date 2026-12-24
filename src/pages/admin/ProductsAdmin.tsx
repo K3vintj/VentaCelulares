@@ -11,7 +11,7 @@ import type { Product } from "@/types/models"
 import type { ProductFormErrors, ProductFormValues } from "@/types/product-form"
 import { mxn } from "@/utils/format"
 import { buildEmptyProductForm, parseBatteryValue, productToForm } from "@/utils/product-form"
-import { adminProductGroups, airPodsQuantity, createAirPodsBatch } from "@/utils/airpods-batch"
+import { adminProductGroups, airPodsQuantity, createAirPodsBatch, lotCode } from "@/utils/airpods-batch"
 import { saveProductWithPhotos } from "@/utils/save-product-with-photos"
 import { CONDITION_LABELS, createProductDefaults, DEVICE_CONDITIONS, normalizeCondition } from "@/utils/products"
 import { ProductPrice } from "@/components/store/ProductPrice"
@@ -375,7 +375,7 @@ export function ProductsAdmin({
                   <div>
                     <strong>{fullModel(p)}</strong>
                     <small>{p.storage} · {p.color}</small>
-                    <small>{grouped ? "Lote " + p.id.slice(0, -4) : p.id}</small>
+                    <small>{grouped ? "Lote " + lotCode(p.id) : p.id}</small>
                   </div>
                 </div>
                 <div>
@@ -389,7 +389,7 @@ export function ProductsAdmin({
                 </div>
                 {!grouped && unitActions(p)}
               </div>
-              {p.deviceType === "airpods" && p.headphoneOrigin && /-\d{3}$/.test(p.id) && (
+              {p.deviceType === "airpods" && p.headphoneOrigin && lotCode(p.id) && (
                 <div className="lot-actions">
                   <Button variant="secondary" disabled={!available} onClick={() => setLot({units, mode:"price"})}>Editar precio</Button>
                   <Button variant="secondary" disabled={!available} onClick={() => setLot({units, mode:"discount"})}>{p.salePrice == null ? "Aplicar descuento" : "Editar descuento"}</Button>

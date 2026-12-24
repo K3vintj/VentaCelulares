@@ -5,7 +5,7 @@ import type { Product } from "@/types/models"
 import { mxn } from "@/utils/format"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { createPortal } from "react-dom"
-import { adminProductGroups } from "@/utils/airpods-batch"
+import { adminProductGroups, lotCode } from "@/utils/airpods-batch"
 import { fullModel } from "@/utils/headphones"
 import { AirPodsLotDialog, type LotAction } from "@/components/admin/AirPodsLotDialog"
 
@@ -86,7 +86,7 @@ export function DiscountsAdmin({ products, loading, onRefresh, onSaved }: {
                       <ProductImage src={product.image} kind={product.imageKind} />
                       <div>
                         <strong>{fullModel(product)} · {product.storage}</strong>
-                        <small className="cell-subline">{grouped ? "Lote " + product.id.slice(0,-4) : product.id} · {product.color}</small>
+                        <small className="cell-subline">{grouped ? "Lote " + lotCode(product.id) : product.id} · {product.color}</small>
                         <small className="cell-subline">{grouped ? `${available} disponibles` : product.isPublished ? <StatusBadge status={product.status} /> : "Borrador"}</small>
                       </div>
                     </div>
